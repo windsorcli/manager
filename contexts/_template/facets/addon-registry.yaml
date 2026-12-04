@@ -285,7 +285,7 @@ flux:
     resources:
       - components:
           - prometheus/alerts/harbor
-          - grafana/dashboards/harbor
+          - "${observability.enabled == true ? 'grafana/dashboards/harbor' : ''}"
         timeout: 5m
         interval: 5m
 
