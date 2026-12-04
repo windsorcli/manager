@@ -513,6 +513,7 @@ cases:
               omni_machine_api_hostname: omni-siderolink.cluster.local
               omni_persistence_size: 16Gi
               omni_image_factory_url: https://factory.talos.dev
+              keycloak_saml_url: http://keycloak-service.system-identity:8080/realms/platform/protocol/saml/descriptor
             timeout: 10m
             interval: 5m
           resources:
