@@ -452,7 +452,7 @@ flux:
     resources:
       - components:
           - prometheus/alerts/image-factory
-          - grafana/dashboards/image-factory
+          - "${observability.enabled == true ? 'grafana/dashboards/image-factory' : ''}"
         timeout: 5m
         interval: 5m
 
@@ -465,7 +465,7 @@ flux:
     resources:
       - components:
           - prometheus/alerts/omni
-          - grafana/dashboards/omni
+          - "${observability.enabled == true ? 'grafana/dashboards/omni' : ''}"
         timeout: 5m
         interval: 5m
 

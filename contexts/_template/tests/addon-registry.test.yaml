@@ -833,6 +833,10 @@ cases:
       network: *default-network
       cluster: *default-cluster
       gateway: *default-gateway
+      dns:
+        private_domain: cluster.local
+      observability:
+        enabled: true
       telemetry:
         metrics:
           enabled: true
@@ -855,6 +859,36 @@ cases:
           resources:
             - components:
                 - prometheus/alerts/harbor
+                - grafana/dashboards/harbor
+
+  # Without Grafana the alerts still land, but the dashboard has no namespace to go in.
+  - name: leaves the harbor dashboard out without observability enabled
+    values:
+      platform: metal
+      network: *default-network
+      cluster: *default-cluster
+      gateway: *default-gateway
+      observability:
+        enabled: false
+      telemetry:
+        metrics:
+          enabled: true
+      registry:
+        enabled: true
+        driver: harbor
+        harbor:
+          admin_password: supplied-by-operator
+    expect:
+      flux:
+        - name: manager-observability
+          resources:
+            - components:
+                - prometheus/alerts/harbor
+    exclude:
+      flux:
+        - name: manager-observability
+          resources:
+            - components:
                 - grafana/dashboards/harbor
 
   # Harbor off: manager-observability still exists for metrics, but must not wait on
@@ -936,6 +970,10 @@ cases:
       network: *default-network
       cluster: *default-cluster
       gateway: *default-gateway
+      dns:
+        private_domain: cluster.local
+      observability:
+        enabled: true
       telemetry:
         metrics:
           enabled: true

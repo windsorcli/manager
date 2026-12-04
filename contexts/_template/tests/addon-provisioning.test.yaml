@@ -150,6 +150,10 @@ cases:
       network: *default-network
       cluster: *default-cluster
       gateway: *default-gateway
+      dns:
+        private_domain: cluster.local
+      observability:
+        enabled: true
       telemetry:
         metrics:
           enabled: true
@@ -169,6 +173,33 @@ cases:
           resources:
             - components:
                 - prometheus/alerts/image-factory
+                - grafana/dashboards/image-factory
+
+  # Without Grafana the alerts still land, but the dashboard has no namespace to go in.
+  - name: leaves the image factory dashboard out without observability enabled
+    values:
+      platform: metal
+      network: *default-network
+      cluster: *default-cluster
+      gateway: *default-gateway
+      observability:
+        enabled: false
+      telemetry:
+        metrics:
+          enabled: true
+      provisioning:
+        image_factory: *default-factory
+    expect:
+      flux:
+        - name: manager-observability
+          resources:
+            - components:
+                - prometheus/alerts/image-factory
+    exclude:
+      flux:
+        - name: manager-observability
+          resources:
+            - components:
                 - grafana/dashboards/image-factory
 
   # Provisioning off: manager-observability still exists for metrics, but must not wait
@@ -513,6 +544,7 @@ cases:
               omni_machine_api_hostname: omni-siderolink.cluster.local
               omni_persistence_size: 16Gi
               omni_image_factory_url: https://factory.talos.dev
+              keycloak_saml_url: http://keycloak-service.system-identity:8080/realms/platform/protocol/saml/descriptor
             timeout: 10m
             interval: 5m
           resources:
@@ -767,6 +799,8 @@ cases:
         private_domain: cluster.local
       identity:
         enabled: true
+      observability:
+        enabled: true
       telemetry:
         metrics:
           enabled: true
@@ -787,6 +821,38 @@ cases:
           resources:
             - components:
                 - prometheus/alerts/omni
+                - grafana/dashboards/omni
+
+  # Without Grafana the alerts still land, but the dashboard has no namespace to go in.
+  - name: leaves the omni dashboard out without observability enabled
+    values:
+      platform: metal
+      gateway: *metal-gateway
+      network: *default-network
+      cluster: *default-cluster
+      dns:
+        private_domain: cluster.local
+      identity:
+        enabled: true
+      observability:
+        enabled: false
+      telemetry:
+        metrics:
+          enabled: true
+      provisioning:
+        enabled: true
+        omni: *default-omni
+    expect:
+      flux:
+        - name: manager-observability
+          resources:
+            - components:
+                - prometheus/alerts/omni
+    exclude:
+      flux:
+        - name: manager-observability
+          resources:
+            - components:
                 - grafana/dashboards/omni
 
   # provisioning.omni.service_account_key alone isn't enough -- omni/exporter also
