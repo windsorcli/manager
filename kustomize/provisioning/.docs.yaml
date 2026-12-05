@@ -88,6 +88,10 @@ components:
     facet: image-factory
     enable_when: "gateway is enabled"
     description: "HTTPRoute on Core's `external` Gateway, or on `internal` when Core builds no external one (no `dns.public_domain`). Attaches to both the web-http and web-https listeners. One route serves both gateway drivers, since envoy and cilium each implement Gateway API. Lives in the resources tier and depends on `gateway-install`."
+  image-factory/registry-auth:
+    facet: image-factory
+    enable_when: "the registry capability's driver is distribution and `registry.distribution.auth.htpasswd` is set"
+    description: "Mounts the dockerconfigjson Secret `image-factory-registry-auth`, built from `registry.distribution.auth.username` and `password`, and points `DOCKER_CONFIG` at it, so the chart's own OCI client logs in to the htpasswd-protected registry."
   image-factory/harbor-auth:
     facet: image-factory
     enable_when: "the registry capability's driver is harbor"

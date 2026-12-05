@@ -40,6 +40,25 @@ Reachable at `harbor.<domain>` through the shared gateway, with explicit long ti
 HTTPRoute (`request`/`backendRequest: 5m`) for OCI blob pushes — the same shape Image
 Factory's own route already sets.
 
+The `distribution` driver gets no route by default. Setting
+`registry.distribution.expose.enabled` publishes it at `registry.<domain>` (or
+`registry.distribution.expose.hostname`) on the same gateway and timeouts. On the cilium
+gateway driver the `NetworkPolicy` also needs a `CiliumNetworkPolicy` for the proxy's
+`ingress` entity, which `distribution/route/cilium` adds.
+
+## Authentication
+
+`registry.distribution.auth.htpasswd` turns on htpasswd auth for the `distribution` driver.
+Its value is the full file content: one bcrypt line per user, as printed by
+`htpasswd -nbB <user> <password>`. Exposing the registry without it leaves a public,
+anonymous registry.
+
+Image factory pulls and pushes in-cluster and cannot do so anonymously once auth is on.
+`registry.distribution.auth.username` and `password` give it a login: they become the
+`image-factory-registry-auth` dockerconfigjson Secret in `provisioning`, which
+`image-factory/registry-auth` mounts. `username` MUST have a line in `htpasswd`. An explicit
+`provisioning.image_factory.registry.schematic.registry` bypasses this wiring.
+
 ## Configuration
 
 <!-- BEGIN_KUSTOMIZE_DOCS -->
@@ -61,8 +80,9 @@ Factory's own route already sets.
 | `registry_bucket` | `distribution/s3` | Bucket backing the distribution driver. Built from `object_store.prefix`, the same expression the object-store Terraform module provisions. |
 | `registry_region` | `distribution/s3` | Region embedded in the S3 v4 signature, from `object_store.region`. |
 | `registry_endpoint` | `distribution/s3` | S3 endpoint the distribution driver writes to, from `object_store.endpoint`. |
+| `registry_hostname` | `distribution/route` | Hostname the distribution route serves, from `registry.distribution.expose.hostname` or derived as `registry.<domain>`. |
 | `external_domain` | `harbor/gateway` | Domain the gateway route publishes under; the hostname is `harbor.<external_domain>`. Public domain when set, otherwise the private domain or the cluster domain. |
-| `gateway_name` | `harbor/gateway` | Core Gateway the route attaches to, the Gateway Core builds for public routes: `external` with `dns.public_domain` or `gateway.external.enabled`, else `internal`. |
+| `gateway_name` | `harbor/gateway` or `distribution/route` | Core Gateway the route attaches to, the Gateway Core builds for public routes: `external` with `dns.public_domain` or `gateway.external.enabled`, else `internal`. |
 | `keycloak_realm` | `harbor/oidc` | Identity realm the OIDC client registers against, from `identity.keycloak.realm`, `platform` by default. |
 | `oidc_issuer` | `harbor/oidc` | External OIDC discovery issuer, the issuer Core derives from the identity and DNS settings. |
 | `oidc_admin_group` | `harbor/oidc` | Keycloak group mapped to Harbor's admin role via the OIDC groups claim. Fixed at `platform-admins`. |
@@ -84,16 +104,19 @@ Factory's own route already sets.
 | `harbor/proxy-cache` | `registry.driver` is `harbor` and `registry.harbor.proxy_cache` has at least one entry | Admin-API Job that creates a Harbor Registry endpoint and proxy-cache Project for each configured upstream. Shares the `admin-jobs` resources variant with `harbor/gc` — both depend only on Harbor's own install, unlike `harbor/oidc`, which also needs identity. |
 | `harbor/gc` | `registry.driver` is `harbor` and `registry.harbor.gc.enabled` is not explicitly false (default on) | Admin-API Job that sets Harbor's own GC schedule via its admin API. Harbor's jobservice runs GC on that schedule afterward; the Job only sets the schedule once. Shares the `admin-jobs` resources variant with `harbor/proxy-cache`. |
 | `harbor/image-factory` | `registry.driver` is `harbor` and `provisioning.image_factory.enabled == true` | Admin-API Job that creates an `image-factory` Harbor project and a scoped push/pull robot account, then writes a dockerconfigjson Secret in `provisioning` for the factory's own pod to mount. Needs RBAC to write that Secret cross-namespace — the only admin-API Job here that talks to the Kubernetes API, not just Harbor's. |
-| `distribution` | `registry.driver` is `distribution` (the default) | Bare, anonymous `distribution/distribution` StatefulSet + Service in `registry`. No auth, no scanning, no UI — a `NetworkPolicy` restricts ingress to image-factory's own pods, in their own namespace. The cheap default for a single internal consumer. |
+| `distribution` | `registry.driver` is `distribution` (the default) | Bare `distribution/distribution` StatefulSet + Service in `registry`. Anonymous unless `distribution/auth` is on; no scanning, no UI. A `NetworkPolicy` restricts ingress to image-factory's own pods, in their own namespace. The cheap default for a single internal consumer. |
 | `distribution/pvc` | `registry.driver` is `distribution` and no object store backs it | Backs the distribution driver with a PersistentVolumeClaim on the cluster's default storage class. |
 | `distribution/s3` | `registry.driver` is `distribution` and `object_store.driver` is `hetzner` or `aws` | Backs the distribution driver with a bucket from the platform's object store instead of a PVC. |
+| `distribution/auth` | `registry.driver` is `distribution` and `registry.distribution.auth.htpasswd` is set | Mounts the `registry-htpasswd` Secret read-only at `/auth` and sets `REGISTRY_AUTH_HTPASSWD_REALM` and `REGISTRY_AUTH_HTPASSWD_PATH`, so every request needs a login. Image factory gets its own login through `image-factory/registry-auth` (kustomize/provisioning/). |
+| `distribution/route` | `registry.driver` is `distribution`, `registry.distribution.expose.enabled == true`, `gateway.enabled == true` and `registry.distribution.auth.htpasswd` is set | HTTPRoute for the registry on Core's gateway with 5m request timeouts for blob pushes, plus a `NetworkPolicy` admitting the `system-gateway` namespace. Lives in the resources tier (`distribution-route` variant) and depends on `gateway-install`. TLS terminates at the gateway. |
+| `distribution/route/cilium` | `distribution/route` and `gateway.driver` is `cilium` | `CiliumNetworkPolicy` admitting the `ingress` entity on port 5000. The cilium gateway proxy is not a pod in `system-gateway`, so the namespace rule in `distribution/route` does not cover it. |
 
 ## Dependencies
 
 | Add-on | Required when | Reason |
 |---|---|---|
 | `pki` | `registry.driver` is `harbor` | Harbor is served over TLS, and the certificate is issued by the cluster issuer cert-manager installs. |
-| `gateway` | `registry.driver` is `harbor` and `gateway.enabled == true` | The route CRDs have to exist before the chart renders an HTTPRoute. |
+| `gateway` | `harbor/gateway` or `distribution/route` | The route CRDs have to exist before the chart renders an HTTPRoute. |
 | `database` | `registry.driver` is `harbor` | The CloudNativePG operator has to exist before this facet's own `harbor-db` Cluster can reconcile. |
 | `identity` | `harbor/oidc` | The OIDC client registers against the platform realm's admin API. |
 
@@ -110,6 +133,22 @@ registry:
   enabled: true
   harbor:
     admin_password: ${secret("Developer", "harbor", "admin_password")}
+```
+
+Distribution exposed through the gateway with a login (also used by image factory):
+
+```yaml
+gateway:
+  enabled: true
+registry:
+  enabled: true
+  distribution:
+    expose:
+      enabled: true
+    auth:
+      username: ${secret("loft", "registry", "username")}
+      password: ${secret("loft", "registry", "credential")}
+      htpasswd: ${secret("loft", "registry", "htpasswd")}
 ```
 
 Bucket-backed, on a platform with its own object storage — the bucket is provisioned by the

@@ -487,6 +487,129 @@ cases:
             - components:
                 - harbor/gateway
 
+  # Exposure and auth are opt-in; the default distribution has neither.
+  - name: exposes distribution through the gateway with a derived hostname
+    values:
+      dev: true
+      platform: metal
+      network: *default-network
+      cluster: *default-cluster
+      gateway: *default-gateway
+      registry:
+        enabled: true
+        distribution:
+          expose:
+            enabled: true
+          auth:
+            htpasswd: "ci:$2y$05$abcdefghijklmnopqrstuuABCDEFGHIJKLMNOPQRSTUVWXYZ0123"
+    expect:
+      flux:
+        - name: registry
+          resources:
+            - name: distribution-route
+              dependsOn:
+                - gateway-install
+              components:
+                - distribution/route
+              substitutions:
+                registry_hostname: registry.test
+
+  - name: serves the distribution route on a custom hostname with the cilium policy
+    values:
+      dev: true
+      platform: metal
+      network: *default-network
+      cluster: *default-cluster
+      gateway:
+        <<: *default-gateway
+        driver: cilium
+      registry:
+        enabled: true
+        distribution:
+          expose:
+            enabled: true
+            hostname: registry.example.com
+          auth:
+            htpasswd: "ci:$2y$05$abcdefghijklmnopqrstuuABCDEFGHIJKLMNOPQRSTUVWXYZ0123"
+    expect:
+      flux:
+        - name: registry
+          resources:
+            - name: distribution-route
+              components:
+                - distribution/route
+                - distribution/route/cilium
+              substitutions:
+                registry_hostname: registry.example.com
+
+  - name: turns on distribution auth from an htpasswd line
+    values:
+      dev: true
+      platform: metal
+      network: *default-network
+      cluster: *default-cluster
+      gateway: *default-gateway
+      registry:
+        enabled: true
+        distribution:
+          auth:
+            htpasswd: "ci:$2y$05$abcdefghijklmnopqrstuuABCDEFGHIJKLMNOPQRSTUVWXYZ0123"
+    expect:
+      flux:
+        - name: registry
+          install:
+            components:
+              - distribution
+              - distribution/pvc
+              - distribution/auth
+    exclude:
+      flux:
+        - name: registry
+          resources:
+            - components:
+                - distribution/route
+
+  - name: does not publish the route without htpasswd
+    values:
+      dev: true
+      platform: metal
+      network: *default-network
+      cluster: *default-cluster
+      gateway: *default-gateway
+      registry:
+        enabled: true
+        distribution:
+          expose:
+            enabled: true
+    exclude:
+      flux:
+        - name: registry
+          resources:
+            - components:
+                - distribution/route
+
+  - name: ignores expose when the gateway is off
+    values:
+      dev: true
+      platform: metal
+      network: *default-network
+      cluster: *default-cluster
+      gateway:
+        enabled: false
+      registry:
+        enabled: true
+        distribution:
+          expose:
+            enabled: true
+          auth:
+            htpasswd: "ci:$2y$05$abcdefghijklmnopqrstuuABCDEFGHIJKLMNOPQRSTUVWXYZ0123"
+    exclude:
+      flux:
+        - name: registry
+          resources:
+            - components:
+                - distribution/route
+
   # A platform with its own object storage backs the distribution driver with a
   # bucket instead of a PVC, same shape harbor's own object-store case uses.
   - name: backs the distribution registry with an object-store bucket on hetzner

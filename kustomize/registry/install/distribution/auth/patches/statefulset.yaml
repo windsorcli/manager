@@ -1,0 +1,23 @@
+# htpasswd auth from the registry-htpasswd Secret the facet materializes.
+- op: add
+  path: /spec/template/spec/containers/0/env/-
+  value:
+    name: REGISTRY_AUTH_HTPASSWD_REALM
+    value: registry
+- op: add
+  path: /spec/template/spec/containers/0/env/-
+  value:
+    name: REGISTRY_AUTH_HTPASSWD_PATH
+    value: /auth/htpasswd
+- op: add
+  path: /spec/template/spec/containers/0/volumeMounts/-
+  value:
+    name: htpasswd
+    mountPath: /auth
+    readOnly: true
+- op: add
+  path: /spec/template/spec/volumes/-
+  value:
+    name: htpasswd
+    secret:
+      secretName: registry-htpasswd

@@ -1,4 +1,4 @@
-# No route, no auth. Only image-factory's own pods, in their own namespace, may reach it.
+# Admits image-factory's pods in provisioning; distribution/route adds the gateway.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
