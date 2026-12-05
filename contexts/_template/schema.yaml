@@ -219,6 +219,34 @@ properties:
             type: string
             default: 10Gi
             description: Size of the volume backing the registry, where no object storage exists.
+          expose:
+            type: object
+            description: Publish the registry through the gateway. Needs gateway.enabled.
+            properties:
+              enabled:
+                type: boolean
+                default: false
+                description: Create an HTTPRoute for the registry on the gateway. Set registry.distribution.auth as well, since the route is reachable beyond the cluster.
+              hostname:
+                type: string
+                description: Hostname the route serves. Derived as registry.<domain> when unset.
+            additionalProperties: false
+          auth:
+            type: object
+            description: htpasswd authentication. Unset leaves the registry anonymous.
+            properties:
+              htpasswd:
+                type: string
+                sensitive: true
+                description: Full htpasswd file content, one bcrypt line per user, as printed by `htpasswd -nbB <user> <password>`. Setting it turns authentication on.
+              username:
+                type: string
+                description: User image factory logs in as. It MUST have a line in htpasswd.
+              password:
+                type: string
+                sensitive: true
+                description: Plaintext password for username, written to image factory's pull and push credentials.
+            additionalProperties: false
         additionalProperties: false
       harbor:
         type: object

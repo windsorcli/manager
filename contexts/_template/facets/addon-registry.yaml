@@ -4,8 +4,8 @@ metadata:
   name: registry
   description: Fleet container registry (harbor or a bare distribution store)
 
-# registry.driver: distribution (cheap, anonymous, the default) or harbor (opt-in,
-# full-featured).
+# registry.driver: distribution (cheap, anonymous unless registry.distribution.auth is
+# set, the default) or harbor (opt-in, full-featured).
 when: registry.enabled == true
 
 # =============================================================================
@@ -94,6 +94,16 @@ config:
           : dns.public_domain}
       port_suffix: "${workstation.runtime == 'docker-desktop' ? ':8443' : ''}"
 
+  - name: distribution_effective
+    when: (registry.driver ?? 'distribution') == 'distribution'
+    value:
+      expose: >-
+        ${registry.distribution.expose.enabled == true && gateway.enabled == true}
+      hostname: >-
+        ${registry.distribution.expose.hostname
+          ?? ('registry.' + registry_effective.route_domain)}
+      auth: ${(registry.distribution.auth.htpasswd ?? '') != ''}
+
   - name: harbor_effective
     when: (registry.driver ?? 'distribution') == 'harbor'
     value:
@@ -166,6 +176,10 @@ flux:
       harbor-proxy-cache-config:
         data:
           proxy-cache.yaml: ${yamlString(registry.harbor.proxy_cache ?? [])}
+      # Empty and unmounted unless registry.distribution.auth.htpasswd is set.
+      registry-htpasswd:
+        data:
+          htpasswd: ${registry.distribution.auth.htpasswd ?? ''}
       # Used only by distribution/s3; harmless to materialize otherwise.
       registry-s3:
         data:
@@ -181,6 +195,7 @@ flux:
         - "${registry_effective.distribution == true ? 'distribution' : ''}"
         - "${registry_effective.distribution == true && registry_effective.s3 == true ? 'distribution/s3' : ''}"
         - "${registry_effective.distribution == true && registry_effective.s3 != true ? 'distribution/pvc' : ''}"
+        - "${registry_effective.distribution == true && distribution_effective.auth == true ? 'distribution/auth' : ''}"
       substitutions:
         harbor_hostname: "${harbor_effective.hostname}${registry_effective.port_suffix}"
         harbor_storage_class: "${cluster.storage.class ?? 'single'}"
@@ -204,8 +219,8 @@ flux:
       # No hard requires: on gateway.enabled — Harbor's install doesn't need one (the
       # chart's own expose.type stays clusterIP either way), the same posture
       # addon-observability.yaml uses for Grafana. Without a gateway, reach Harbor by
-      # port-forwarding the harbor Service in the registry namespace. distribution
-      # never gets a route — it has no UI/API worth exposing.
+      # port-forwarding the harbor Service in the registry namespace. distribution gets
+      # a route only on registry.distribution.expose.enabled.
       - when: registry_effective.harbor == true && gateway.enabled == true
         # gateway-install, not a gateway resources variant: core names each
         # variant after the gateway it builds, and which gateways exist follows
@@ -217,6 +232,19 @@ flux:
         substitutions:
           external_domain: "${registry_effective.route_domain}"
           gateway_name: "${route_gateway.name}"
+        timeout: 10m
+        interval: 5m
+
+      - name: distribution-route
+        when: registry_effective.distribution == true && distribution_effective.expose == true
+        dependsOn:
+          - gateway-install
+        components:
+          - distribution/route
+          - "${gateway.driver == 'cilium' ? 'distribution/route/cilium' : ''}"
+        substitutions:
+          gateway_name: "${route_gateway.name}"
+          registry_hostname: "${distribution_effective.hostname}"
         timeout: 10m
         interval: 5m
 

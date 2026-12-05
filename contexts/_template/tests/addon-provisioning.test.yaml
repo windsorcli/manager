@@ -74,6 +74,36 @@ cases:
   # =============================================================================
 
   # Baseline: OCI cache, envoy gateway, no metrics, no HA.
+  - name: logs image factory in to an htpasswd-protected distribution registry
+    values:
+      platform: metal
+      network: *default-network
+      cluster: *default-cluster
+      gateway: *default-gateway
+      registry:
+        enabled: true
+        distribution:
+          auth:
+            htpasswd: "ci:$2y$05$abcdefghijklmnopqrstuuABCDEFGHIJKLMNOPQRSTUVWXYZ0123"
+            username: ci
+            password: secret
+      provisioning:
+        image_factory:
+          enabled: true
+    expect:
+      flux:
+        - name: image-factory
+          install:
+            components:
+              - image-factory
+              - image-factory/registry-auth
+    exclude:
+      flux:
+        - name: image-factory
+          install:
+            components:
+              - image-factory/harbor-auth
+
   - name: installs the factory with the gateway route on envoy
     values:
       platform: metal

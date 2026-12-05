@@ -43,11 +43,14 @@ substitutions:
   registry_endpoint:
     required_when: "`distribution/s3`"
     description: "S3 endpoint the distribution driver writes to, from `object_store.endpoint`."
+  registry_hostname:
+    required_when: "`distribution/route`"
+    description: "Hostname the distribution route serves, from `registry.distribution.expose.hostname` or derived as `registry.<domain>`."
   external_domain:
     required_when: "`harbor/gateway`"
     description: "Domain the gateway route publishes under; the hostname is `harbor.<external_domain>`. Public domain when set, otherwise the private domain or the cluster domain."
   gateway_name:
-    required_when: "`harbor/gateway`"
+    required_when: "`harbor/gateway` or `distribution/route`"
     description: "Core Gateway the route attaches to, the Gateway Core builds for public routes: `external` with `dns.public_domain` or `gateway.external.enabled`, else `internal`."
   keycloak_realm:
     required_when: "`harbor/oidc`"
@@ -101,20 +104,29 @@ components:
     description: "Admin-API Job that creates an `image-factory` Harbor project and a scoped push/pull robot account, then writes a dockerconfigjson Secret in `provisioning` for the factory's own pod to mount. Needs RBAC to write that Secret cross-namespace — the only admin-API Job here that talks to the Kubernetes API, not just Harbor's."
   distribution:
     enable_when: "`registry.driver` is `distribution` (the default)"
-    description: "Bare, anonymous `distribution/distribution` StatefulSet + Service in `registry`. No auth, no scanning, no UI — a `NetworkPolicy` restricts ingress to image-factory's own pods, in their own namespace. The cheap default for a single internal consumer."
+    description: "Bare `distribution/distribution` StatefulSet + Service in `registry`. Anonymous unless `distribution/auth` is on; no scanning, no UI. A `NetworkPolicy` restricts ingress to image-factory's own pods, in their own namespace. The cheap default for a single internal consumer."
   distribution/pvc:
     enable_when: "`registry.driver` is `distribution` and no object store backs it"
     description: "Backs the distribution driver with a PersistentVolumeClaim on the cluster's default storage class."
   distribution/s3:
     enable_when: "`registry.driver` is `distribution` and `object_store.driver` is `hetzner` or `aws`"
     description: "Backs the distribution driver with a bucket from the platform's object store instead of a PVC."
+  distribution/auth:
+    enable_when: "`registry.driver` is `distribution` and `registry.distribution.auth.htpasswd` is set"
+    description: "Mounts the `registry-htpasswd` Secret read-only at `/auth` and sets `REGISTRY_AUTH_HTPASSWD_REALM` and `REGISTRY_AUTH_HTPASSWD_PATH`, so every request needs a login. Image factory gets its own login through `image-factory/registry-auth` (kustomize/provisioning/)."
+  distribution/route:
+    enable_when: "`registry.driver` is `distribution`, `registry.distribution.expose.enabled == true` and `gateway.enabled == true`"
+    description: "HTTPRoute for the registry on Core's gateway with 5m request timeouts for blob pushes, plus a `NetworkPolicy` admitting the `system-gateway` namespace. Lives in the resources tier (`distribution-route` variant) and depends on `gateway-install`. TLS terminates at the gateway."
+  distribution/route/cilium:
+    enable_when: "`distribution/route` and `gateway.driver` is `cilium`"
+    description: "`CiliumNetworkPolicy` admitting the `ingress` entity on port 5000. The cilium gateway proxy is not a pod in `system-gateway`, so the namespace rule in `distribution/route` does not cover it."
 
 dependencies:
   pki:
     required_when: "`registry.driver` is `harbor`"
     reason: "Harbor is served over TLS, and the certificate is issued by the cluster issuer cert-manager installs."
   gateway:
-    required_when: "`registry.driver` is `harbor` and `gateway.enabled == true`"
+    required_when: "`harbor/gateway` or `distribution/route`"
     reason: "The route CRDs have to exist before the chart renders an HTTPRoute."
   database:
     required_when: "`registry.driver` is `harbor`"
