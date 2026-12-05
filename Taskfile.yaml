@@ -32,10 +32,11 @@ tasks:
       - task: test:prometheus-rules
 
   test:kustomize:
-    desc: Build every kustomize component against its tier to catch patches with no target
+    desc: Build every kustomize component against its tier to catch patches with no target, then run rendered-output tests (*.test.sh)
     silent: true
     cmds:
       - scripts/kustomize-build-check.sh {{.CLI_ARGS}}
+      - find kustomize -name '*.test.sh' -exec {} \;
 
   test:prometheus-rules:
     desc: Unit-test PrometheusRule alerting rules via promtool
