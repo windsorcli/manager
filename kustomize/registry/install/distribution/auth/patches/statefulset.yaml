@@ -21,3 +21,15 @@
     name: htpasswd
     secret:
       secretName: registry-htpasswd
+# /v2/ answers 401 once auth is on, which fails the httpGet probes. Replace each probe
+# wholesale: a merge patch cannot remove httpGet, and a probe with two handlers is invalid.
+- op: replace
+  path: /spec/template/spec/containers/0/readinessProbe
+  value:
+    tcpSocket:
+      port: 5000
+- op: replace
+  path: /spec/template/spec/containers/0/livenessProbe
+  value:
+    tcpSocket:
+      port: 5000
