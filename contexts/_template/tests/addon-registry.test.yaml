@@ -500,6 +500,8 @@ cases:
         distribution:
           expose:
             enabled: true
+          auth:
+            htpasswd: "ci:$2y$05$abcdefghijklmnopqrstuuABCDEFGHIJKLMNOPQRSTUVWXYZ0123"
     expect:
       flux:
         - name: registry
@@ -511,12 +513,6 @@ cases:
                 - distribution/route
               substitutions:
                 registry_hostname: registry.test
-    exclude:
-      flux:
-        - name: registry
-          install:
-            components:
-              - distribution/auth
 
   - name: serves the distribution route on a custom hostname with the cilium policy
     values:
@@ -533,6 +529,8 @@ cases:
           expose:
             enabled: true
             hostname: registry.example.com
+          auth:
+            htpasswd: "ci:$2y$05$abcdefghijklmnopqrstuuABCDEFGHIJKLMNOPQRSTUVWXYZ0123"
     expect:
       flux:
         - name: registry
@@ -571,6 +569,25 @@ cases:
             - components:
                 - distribution/route
 
+  - name: does not publish the route without htpasswd
+    values:
+      dev: true
+      platform: metal
+      network: *default-network
+      cluster: *default-cluster
+      gateway: *default-gateway
+      registry:
+        enabled: true
+        distribution:
+          expose:
+            enabled: true
+    exclude:
+      flux:
+        - name: registry
+          resources:
+            - components:
+                - distribution/route
+
   - name: ignores expose when the gateway is off
     values:
       dev: true
@@ -584,6 +601,8 @@ cases:
         distribution:
           expose:
             enabled: true
+          auth:
+            htpasswd: "ci:$2y$05$abcdefghijklmnopqrstuuABCDEFGHIJKLMNOPQRSTUVWXYZ0123"
     exclude:
       flux:
         - name: registry

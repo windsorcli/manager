@@ -104,6 +104,27 @@ cases:
             components:
               - image-factory/harbor-auth
 
+  - name: skips the registry login when username and password are unset
+    values:
+      platform: metal
+      network: *default-network
+      cluster: *default-cluster
+      gateway: *default-gateway
+      registry:
+        enabled: true
+        distribution:
+          auth:
+            htpasswd: "ci:$2y$05$abcdefghijklmnopqrstuuABCDEFGHIJKLMNOPQRSTUVWXYZ0123"
+      provisioning:
+        image_factory:
+          enabled: true
+    exclude:
+      flux:
+        - name: image-factory
+          install:
+            components:
+              - image-factory/registry-auth
+
   - name: installs the factory with the gateway route on envoy
     values:
       platform: metal

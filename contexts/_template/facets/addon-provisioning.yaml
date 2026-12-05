@@ -134,10 +134,12 @@ config:
         identity.enabled != false && (provisioning.omni.etcd_encryption_key ?? '') == ''}
       metrics: "${(telemetry.metrics.enabled ?? false) == true}"
       harbor: "${(registry_effective.driver ?? '') == 'harbor'}"
-      # distribution with htpasswd on, and no external schematic registry in front of it.
+      # distribution with htpasswd, username and password set, and no external schematic registry in front of it.
       registry_auth: >-
         ${(registry_effective.driver ?? '') == 'distribution' &&
         (registry.distribution.auth.htpasswd ?? '') != '' &&
+        (registry.distribution.auth.username ?? '') != '' &&
+        (registry.distribution.auth.password ?? '') != '' &&
         (provisioning.image_factory.registry.schematic.registry ?? '') == ''}
       # An explicit schematic registry wins; else the registry capability's own.
       factory_registry: >-
@@ -446,8 +448,8 @@ flux:
       image-factory-registry-auth:
         data:
           docker-server: ${registry_effective.hostname}
-          docker-username: ${registry.distribution.auth.username ?? ''}
-          docker-password: ${registry.distribution.auth.password ?? ''}
+          docker-username: ${registry.distribution.auth.username}
+          docker-password: ${registry.distribution.auth.password}
 
   # An operator's key. Otherwise the omni/etcd-key Job creates its own Secret, which a
   # secrets: entry here would not own.

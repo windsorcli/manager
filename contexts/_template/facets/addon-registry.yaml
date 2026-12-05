@@ -98,7 +98,8 @@ config:
     when: (registry.driver ?? 'distribution') == 'distribution'
     value:
       expose: >-
-        ${registry.distribution.expose.enabled == true && gateway.enabled == true}
+        ${registry.distribution.expose.enabled == true && gateway.enabled == true &&
+        (registry.distribution.auth.htpasswd ?? '') != ''}
       hostname: >-
         ${registry.distribution.expose.hostname
           ?? ('registry.' + registry_effective.route_domain)}

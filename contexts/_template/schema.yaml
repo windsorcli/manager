@@ -226,7 +226,7 @@ properties:
               enabled:
                 type: boolean
                 default: false
-                description: Create an HTTPRoute for the registry on the gateway. Set registry.distribution.auth as well, since the route is reachable beyond the cluster.
+                description: Create an HTTPRoute for the registry on the gateway. Ignored unless registry.distribution.auth.htpasswd is set, so the registry is never published anonymously.
               hostname:
                 type: string
                 description: Hostname the route serves. Derived as registry.<domain> when unset.
@@ -241,7 +241,7 @@ properties:
                 description: Full htpasswd file content, one bcrypt line per user, as printed by `htpasswd -nbB <user> <password>`. Setting it turns authentication on.
               username:
                 type: string
-                description: User image factory logs in as. It MUST have a line in htpasswd.
+                description: User image factory logs in as. It MUST have a line in htpasswd. Image factory gets no login unless both username and password are set.
               password:
                 type: string
                 sensitive: true
