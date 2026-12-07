@@ -17,7 +17,7 @@ spec:
     spec:
       chart: harbor
       # artifact: type=chart name=harbor repo=https://helm.goharbor.io
-      version: 1.19.4
+      version: 1.19.5
       sourceRef:
         kind: HelmRepository
         name: harbor
