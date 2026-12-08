@@ -24,7 +24,7 @@
       ]
     },
     {
-      "description": "Keep Terraform on the 1.12 line for OpenTofu compatibility (matches required_version \"~> 1.12\"); allow 1.12.x patches, block 1.13+",
+      "description": "Keep Terraform on the 1.12 line for OpenTofu compatibility (modules require \">= 1.12.2\"); allow 1.12.x patches, block 1.13+",
       "matchPackageNames": [
         "hashicorp/terraform"
       ],
@@ -47,10 +47,7 @@
       "labels": [
         "terraform",
         "dependencies"
-      ],
-      "lockFileMaintenance": {
-        "enabled": true
-      }
+      ]
     },
     {
       "matchUpdateTypes": [
@@ -160,6 +157,36 @@
         "kubernetes-sigs/kustomize"
       ],
       "extractVersion": "^kustomize/(?<version>.+)$"
+    },
+    {
+      "description": "Wait 7 days before updating GitHub Actions",
+      "matchManagers": [
+        "github-actions"
+      ],
+      "minimumReleaseAge": "7 days"
+    },
+    {
+      "description": "Wait 7 days before updating aqua packages",
+      "matchFileNames": [
+        "aqua.yaml"
+      ],
+      "minimumReleaseAge": "7 days"
+    },
+    {
+      "description": "A person reviews Terraform provider updates",
+      "matchDatasources": [
+        "terraform-provider"
+      ],
+      "automerge": false,
+      "minimumReleaseAge": "7 days"
+    },
+    {
+      "description": "A person reviews HashiCorp releases",
+      "matchPackageNames": [
+        "hashicorp/**"
+      ],
+      "automerge": false,
+      "minimumReleaseAge": "7 days"
     }
   ],
   "customManagers": [
@@ -335,6 +362,11 @@
       "depNameTemplate": "{{depName}}"
     }
   ],
+  "internalChecksFilter": "strict",
+  "lockFileMaintenance": {
+    "automerge": false,
+    "minimumReleaseAge": "7 days"
+  },
   "platformAutomerge": true,
   "addLabels": [
     "dependencies"
