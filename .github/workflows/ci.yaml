@@ -1,7 +1,7 @@
 # =============================================================================
 # CI workflow
 # =============================================================================
-# Runs on push-to-main, tagged releases, PRs against main, and manual dispatch.
+# Runs on push-to-main, tagged releases, non-draft PRs against main, and manual dispatch.
 # Manual dispatch runs against any branch — useful for a stacked PR, since the
 # pull_request trigger only fires for PRs based on main.
 #   code-checks — yamllint, shellcheck, terraform fmt, checkov
@@ -27,6 +27,7 @@ on:
     tags:
       - 'v*.*.*'
   pull_request:
+    types: [opened, reopened, synchronize, ready_for_review]
     branches:
       - main
   workflow_dispatch:
@@ -51,6 +52,7 @@ jobs:
   code-checks:
     name: Code Quality
     runs-on: ubuntu-latest
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -105,6 +107,7 @@ jobs:
   tests:
     name: Tests
     runs-on: ubuntu-latest
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -139,6 +142,7 @@ jobs:
   integration:
     name: Integration (${{ matrix.scenario.name }})
     runs-on: ubuntu-latest
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     timeout-minutes: ${{ matrix.scenario.job_timeout }}
     strategy:
       fail-fast: false
