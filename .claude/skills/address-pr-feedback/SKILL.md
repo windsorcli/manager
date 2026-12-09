@@ -59,10 +59,9 @@ command and retry — same workaround as `create-pr` documents.
 
 ## Triage step
 
-Before walking findings, **enumerate them in a numbered list to the
-author** with file:line, severity (if the comment carries one), and a
-one-line summary. Ask the author to confirm the order and call out any
-findings they want to skip or defer.
+Before walking findings, **enumerate them in a numbered list** with
+file:line, severity (if the comment carries one), and a one-line
+summary. Do not wait for confirmation; start the loop.
 
 Group rules:
 - **Order by severity then file**: critical first, medium next, low
@@ -72,14 +71,12 @@ Group rules:
   one finding.
 - **Pre-existing convention** findings (e.g., "Create leaks resource on
   state.Set failure" — same pattern in vswitch / vhd / image_file) get
-  flagged in the triage list with a "**Reject?**" suggestion. Don't
-  silently skip them; the author decides.
-
-The author's confirmation kicks off the per-finding loop.
+  flagged in the triage list as rejected, with the reason. Don't
+  silently skip them.
 
 ## Per-finding loop
 
-For each finding the author confirms, run this exact sequence:
+For each finding, run this exact sequence:
 
 1. **Re-state the finding.** Include file:line, severity, and the
    reviewer's prose verbatim (or a faithful summary if it's long).
@@ -92,8 +89,7 @@ For each finding the author confirms, run this exact sequence:
 
 3. **Propose the fix.** Brief: 2-4 sentences naming the file(s) and
    the shape of the change. If two paths are reasonable (e.g.,
-   "document only" vs "code fix"), present both with a recommendation.
-   The author picks before any code is written.
+   "document only" vs "code fix"), pick one and state why.
 
 4. **Make the edits.** Use `Edit` / `Write` tools as appropriate.
    Match the project's existing patterns (look at neighboring
@@ -134,8 +130,7 @@ commit.
 
 ## After the loop
 
-Once every confirmed finding is either committed or explicitly
-deferred:
+Once every finding is either committed, rejected, or deferred:
 
 1. **Show the commit list** added during this session: `git log
    origin/$BRANCH..HEAD --oneline` (commits not yet pushed).
@@ -156,10 +151,11 @@ deferred:
   commit otherwise.
 - **Don't squash findings into one commit** unless the author asks —
   one commit per finding is the contract.
-- **Don't run destructive git operations** (force-push, reset --hard,
-  branch -D) unless the author explicitly asked.
-- **Don't ignore a finding silently.** If the author wants to skip
-  one, they say so explicitly; mark it deferred in the final summary.
+- **Don't merge, force-push, or push to `main`.** Don't run other
+  destructive git operations (reset --hard, branch -D) unless the
+  author explicitly asked.
+- **Don't ignore a finding silently.** Mark each rejected or deferred
+  finding in the final summary, with the reason.
 - **Don't fix beyond the finding's scope.** A drive-by formatting
   change in an unrelated file leaks into the commit and obscures the
   review intent.
