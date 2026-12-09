@@ -17,8 +17,10 @@ for CI, and it never overwrites a body that already exists.
   similar after work is committed.
 - The project's gates (lint + tests) have passed locally and the branch
   has commits ahead of `main`.
-- Skip if `git status -s` shows uncommitted changes that should be in the
-  PR -- ask the user to commit or stash first.
+- If `git status -s` shows uncommitted changes that belong in the PR,
+  commit them first.
+
+Commit and push without asking, then run `gh pr ready` when done.
 
 ## Inputs to gather
 1. `git rev-parse --abbrev-ref HEAD` — branch name.
@@ -105,6 +107,9 @@ gh pr view --json url --jq .url
 If `gh` returns `HTTP 401: Bad credentials`, the operator has a stale
 `GITHUB_TOKEN` env var overriding the keychain. Prepend `unset GITHUB_TOKEN`
 to the failing command and retry.
+
+When the work is done and pushed, run `gh pr ready` if the PR is a
+draft.
 
 ## CI status check
 
