@@ -182,6 +182,8 @@ cases:
             - /var/mnt/local
       workstation:
         runtime: docker-desktop
+      identity:
+        enabled: true
       provisioning:
         enabled: true
       registry:
@@ -213,6 +215,8 @@ cases:
             - /var/mnt/local
       workstation:
         runtime: docker-desktop
+      identity:
+        enabled: true
       provisioning:
         enabled: true
       registry:
