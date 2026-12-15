@@ -49,6 +49,8 @@ metadata:
   name: omni-etcd-key
   namespace: provisioning
   annotations:
+    checkov.io/skip1: CKV_K8S_11=CPU limits are not set by repo policy; CPU requests only
+    checkov.io/skip2: CKV_K8S_38=The script calls the Kubernetes API with the pod's token
     kustomize.toolkit.fluxcd.io/force: enabled
 spec:
   backoffLimit: 10
@@ -62,6 +64,8 @@ spec:
         runAsNonRoot: true
         runAsUser: 65532
         runAsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
       volumes:
         - name: work
           emptyDir:
@@ -71,6 +75,18 @@ spec:
         - name: generate-key
           # artifact: type=image name=ghcr.io/windsorcli/utils
           image: ghcr.io/windsorcli/utils:1.37.2-r2@sha256:b110d3232d20896f6ba314553dad5b29665a5facbaa5b211aee5e2774c6b7b18
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 64Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
           volumeMounts:
             - name: work
               mountPath: /work

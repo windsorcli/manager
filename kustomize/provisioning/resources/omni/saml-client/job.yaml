@@ -42,6 +42,8 @@ metadata:
   name: keycloak-omni-saml-client
   namespace: provisioning
   annotations:
+    checkov.io/skip1: CKV_K8S_11=CPU limits are not set by repo policy; CPU requests only
+    checkov.io/skip2: CKV_K8S_38=The script calls the Kubernetes API with the pod's token
     kustomize.toolkit.fluxcd.io/force: enabled
 spec:
   backoffLimit: 10
