@@ -4,7 +4,7 @@
 # Runs on push-to-main, tagged releases, non-draft PRs against main, and manual dispatch.
 # Manual dispatch runs against any branch — useful for a stacked PR, since the
 # pull_request trigger only fires for PRs based on main.
-#   code-checks — yamllint, shellcheck, terraform fmt, checkov
+#   code-checks — yamllint, shellcheck, terraform fmt, checkov (terraform and kustomize)
 #   tests       — terraform module tests, blueprint facet tests, prometheus rules
 #   integration — brings a local cluster up on the composed blueprint and tears it down
 #   publish     — pushes the OCI bundle on main and tag pushes (gated on integration)
@@ -90,7 +90,8 @@ jobs:
       - name: Checkov GitHub Action
         uses: bridgecrewio/checkov-action@fbad74212186c2f7e34d7c9ca11520926da12d14 # v12.3150.0
         with:
-          directory: ./terraform
+          directory: .
+          framework: terraform,kubernetes
           output_format: cli,sarif
           output_file_path: console,results.sarif
 

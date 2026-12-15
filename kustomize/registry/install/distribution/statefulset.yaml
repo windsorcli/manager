@@ -1,6 +1,9 @@
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
+  annotations:
+    checkov.io/skip1: CKV_K8S_11=CPU limits are not set by repo policy; CPU requests only
+    checkov.io/skip2: CKV_K8S_40=The image fixes its UID
   name: distribution
   namespace: registry
 spec:
@@ -16,6 +19,7 @@ spec:
       labels:
         app.kubernetes.io/name: distribution
     spec:
+      automountServiceAccountToken: false
       securityContext:
         runAsNonRoot: true
         runAsUser: 1000

@@ -8,6 +8,9 @@ metadata:
   name: harbor-image-factory-auth
   namespace: registry
   annotations:
+    checkov.io/skip1: CKV_K8S_11=CPU limits are not set by repo policy; CPU requests only
+    checkov.io/skip2: CKV_K8S_35=The script reads the credential from an env var
+    checkov.io/skip3: CKV_K8S_38=The script calls the Kubernetes API with the pod's token
     kustomize.toolkit.fluxcd.io/force: enabled
 spec:
   backoffLimit: 20
