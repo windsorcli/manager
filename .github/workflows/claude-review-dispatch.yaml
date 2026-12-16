@@ -1,0 +1,37 @@
+name: Claude Review Dispatch
+on:
+  issue_comment:
+    types: [created]
+permissions:
+  actions: write
+jobs:
+  dispatch:
+    name: Dispatch Review
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    if: >-
+      github.event.issue.pull_request &&
+      contains(github.event.comment.body, '/review') &&
+      contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.comment.author_association)
+    steps:
+      # Holds no secrets; the review checks out only this SHA, pushed before the comment.
+      - name: Dispatch review workflow with pinned SHA
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.issue.number }}
+          COMMENTED_AT: ${{ github.event.comment.created_at }}
+        run: |
+          PR_JSON=$(gh api "repos/$GH_REPO/pulls/$PR_NUMBER")
+          HEAD_SHA=$(echo "$PR_JSON" | jq -r .head.sha)
+          BASE_REF=$(echo "$PR_JSON" | jq -r .base.ref)
+          PUSHED_AT=$(gh api "repos/$GH_REPO/actions/runs?head_sha=$HEAD_SHA&event=pull_request" \
+            --jq '[.workflow_runs[].created_at] | min // empty')
+          if [ -z "$PUSHED_AT" ] || [[ "$PUSHED_AT" > "$COMMENTED_AT" ]]; then
+            echo "::error::Head $HEAD_SHA has no push recorded before the /review comment. Comment /review again to review it."
+            exit 1
+          fi
+          gh workflow run claude-code-review.yaml \
+            -f pr_number="$PR_NUMBER" \
+            -f head_sha="$HEAD_SHA" \
+            -f base_ref="$BASE_REF"
