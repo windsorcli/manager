@@ -19,7 +19,7 @@ spec:
     spec:
       chart: image-factory
       # artifact: type=chart name=image-factory repo=oci://ghcr.io/siderolabs/charts
-      version: 1.8.0
+      version: 1.9.0
       sourceRef:
         kind: HelmRepository
         name: siderolabs
