@@ -9,7 +9,7 @@
 #   - all
 registries:
   - type: standard
-    ref: v4.601.0 # renovate: depName=aquaproj/aqua-registry
+    ref: v4.602.0 # renovate: depName=aquaproj/aqua-registry
 packages:
   # Pinned to the 1.12 line for OpenTofu compatibility; modules require ">= 1.12.2".
   - name: hashicorp/terraform@v1.12.2
