@@ -30,7 +30,7 @@ spec:
     image:
       repository: ghcr.io/siderolabs/image-factory
       # artifact: type=image name=ghcr.io/siderolabs/image-factory
-      tag: v1.8.0@sha256:f281a1e56195c0fb5bac8e8fd584613f9693796324691d64ce6df1861593454c
+      tag: v1.9.0@sha256:763e3a73a1a700fc729238c7220c78d7d31143fce53800f7345211edf8cc89d7
     # The chart supports only the Recreate strategy.
     strategy:
       type: Recreate
