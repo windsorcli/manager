@@ -13,7 +13,7 @@ registries:
 packages:
   # Pinned to the 1.12 line for OpenTofu compatibility; modules require ">= 1.12.2".
   - name: hashicorp/terraform@v1.12.2
-  - name: prometheus/prometheus@v3.16.0
+  - name: prometheus/prometheus@v3.17.0
   - name: siderolabs/talos@v1.14.8
   - name: siderolabs/omni/omnictl@v1.14.2
   - name: siderolabs/omni/omni@v1.14.2
