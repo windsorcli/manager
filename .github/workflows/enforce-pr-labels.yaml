@@ -10,16 +10,28 @@ jobs:
   check-labels:
     runs-on: ubuntu-latest
     steps:
-      - name: Check for required labels
-        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9
+      - name: Check PR labels
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           script: |
-            const requiredLabels = [
-              'feature', 'enhancement', 'documentation','fix', 'bugfix', 'bug', 'chore', 'dependencies', 'major', 'minor', 'patch'
-            ];
+            const typeLabels = ['bug', 'chore', 'enhancement', 'feature', 'documentation'];
+            const allowedLabels = [...typeLabels, 'breaking', 'dependencies'];
             const prLabels = context.payload.pull_request.labels.map(label => label.name);
-            const hasRequiredLabel = prLabels.some(label => requiredLabels.includes(label));
-            
-            if (!hasRequiredLabel) {
-              core.setFailed('Your PR must have at least one of the required labels: ' + requiredLabels.join(', '));
+            const types = prLabels.filter(label => typeLabels.includes(label));
+            const unknown = prLabels.filter(label => !allowedLabels.includes(label));
+            const isDependencyPr = prLabels.includes('dependencies');
+            const errors = [];
+
+            if (types.length === 0 && !isDependencyPr) {
+              errors.push('Add one type label: ' + typeLabels.join(', ') + '.');
+            }
+            if (types.length > 1) {
+              errors.push('Keep one type label. Remove all but one of: ' + types.join(', ') + '.');
+            }
+            if (unknown.length > 0) {
+              errors.push('Remove labels that are not allowed: ' + unknown.join(', ') + '.');
+            }
+
+            if (errors.length > 0) {
+              core.setFailed(errors.join(' '));
             }

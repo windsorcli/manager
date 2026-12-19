@@ -45,7 +45,6 @@
       "automergeType": "pr",
       "automergeStrategy": "squash",
       "labels": [
-        "terraform",
         "dependencies"
       ]
     },
@@ -73,7 +72,6 @@
       "automergeType": "pr",
       "automergeStrategy": "squash",
       "labels": [
-        "go",
         "dependencies"
       ]
     },
