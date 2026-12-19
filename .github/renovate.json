@@ -3,7 +3,8 @@
   "extends": [
     "config:recommended",
     "github>aquaproj/aqua-renovate-config#2.16.0",
-    ":dependencyDashboard"
+    ":dependencyDashboard",
+    "docker:pinDigests"
   ],
   "packageRules": [
     {
@@ -126,26 +127,6 @@
       "description": "Pin ghcr.io/distribution/distribution at 3.0.0 - bug in 3.1.0",
       "matchPackageNames": [
         "ghcr.io/distribution/distribution"
-      ],
-      "enabled": false
-    },
-    {
-      "description": "Track windsorcli/action@main for edge validation; don't pin or update",
-      "matchManagers": [
-        "github-actions"
-      ],
-      "matchPackageNames": [
-        "windsorcli/action"
-      ],
-      "enabled": false
-    },
-    {
-      "description": "Track Core's composite actions at @main alongside the CLI; don't pin or update. The pinned tool versions they carry live in Core, so Core's renovate bumps them.",
-      "matchManagers": [
-        "github-actions"
-      ],
-      "matchPackageNames": [
-        "windsorcli/core"
       ],
       "enabled": false
     },
