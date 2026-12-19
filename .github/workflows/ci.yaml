@@ -66,7 +66,7 @@ jobs:
 
       - name: Run yamllint
         run: |
-          pip install yamllint
+          pip install --require-hashes -r .github/requirements-yamllint.txt
           yamllint .
 
       - name: Run shellcheck
@@ -80,7 +80,7 @@ jobs:
           fi
 
       - name: Setup tools
-        uses: windsorcli/core/.github/actions/setup-tools@main
+        uses: windsorcli/core/.github/actions/setup-tools@698e18dc9730edc2f90fb47e097de2a65094437b # main
         with:
           tools: terraform
 
@@ -123,12 +123,12 @@ jobs:
       # (windsor CLI), the PrometheusRule unit tests (yq + promtool), and the kustomize
       # build check (kustomize).
       - name: Setup tools
-        uses: windsorcli/core/.github/actions/setup-tools@main
+        uses: windsorcli/core/.github/actions/setup-tools@698e18dc9730edc2f90fb47e097de2a65094437b # main
         with:
           tools: terraform,task,yq,promtool,kustomize
 
       - name: Install Windsor CLI
-        uses: windsorcli/action@main
+        uses: windsorcli/action@94710676b47e8203e2b8a5f18f1e2f08e4b4cf62 # main
         with:
           ref: main
           context: local
@@ -201,17 +201,17 @@ jobs:
       # br_netfilter, disk reclaim, and the Docker data-root relocation the cluster needs.
       - name: Prepare runner
         if: steps.infra_diff.outputs.skip != 'true'
-        uses: windsorcli/core/.github/actions/prepare-runner@main
+        uses: windsorcli/core/.github/actions/prepare-runner@698e18dc9730edc2f90fb47e097de2a65094437b # main
 
       - name: Setup tools
         if: steps.infra_diff.outputs.skip != 'true'
-        uses: windsorcli/core/.github/actions/setup-tools@main
+        uses: windsorcli/core/.github/actions/setup-tools@698e18dc9730edc2f90fb47e097de2a65094437b # main
         with:
           tools: terraform,kubectl,flux,support-bundle
 
       - name: Install Windsor CLI
         if: steps.infra_diff.outputs.skip != 'true'
-        uses: windsorcli/action@main
+        uses: windsorcli/action@94710676b47e8203e2b8a5f18f1e2f08e4b4cf62 # main
         with:
           ref: main
           context: local
@@ -416,12 +416,12 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup tools
-        uses: windsorcli/core/.github/actions/setup-tools@main
+        uses: windsorcli/core/.github/actions/setup-tools@698e18dc9730edc2f90fb47e097de2a65094437b # main
         with:
           tools: terraform
 
       - name: Install Windsor CLI
-        uses: windsorcli/action@main
+        uses: windsorcli/action@94710676b47e8203e2b8a5f18f1e2f08e4b4cf62 # main
         with:
           ref: main
           context: local
@@ -444,7 +444,7 @@ jobs:
           esac
 
       - name: Publish OCI package
-        uses: windsorcli/core/.github/actions/publish-oci@main
+        uses: windsorcli/core/.github/actions/publish-oci@698e18dc9730edc2f90fb47e097de2a65094437b # main
         with:
           image: ghcr.io/windsorcli/manager
           token: ${{ secrets.GITHUB_TOKEN }}

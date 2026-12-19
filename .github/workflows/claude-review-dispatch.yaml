@@ -3,12 +3,14 @@ on:
   issue_comment:
     types: [created]
 permissions:
-  actions: write
+  contents: read
 jobs:
   dispatch:
     name: Dispatch Review
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      actions: write
     if: >-
       github.event.issue.pull_request &&
       contains(github.event.comment.body, '/review') &&
