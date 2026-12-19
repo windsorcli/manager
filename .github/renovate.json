@@ -333,6 +333,18 @@
     {
       "customType": "regex",
       "managerFilePatterns": [
+        "/^contexts/_template/blueprint\\.yaml$/"
+      ],
+      "description": "Track the digest of a source pinned without a tag in the blueprint template",
+      "matchStrings": [
+        "#\\s*renovate:\\s*datasource=docker\\s+depName=(?<depName>\\S+)\\s+package=(?<packageName>\\S+)[^\\n]*\\n\\s*url:\\s*oci://\\S+@(?<currentDigest>sha256:[a-f0-9]{64})"
+      ],
+      "datasourceTemplate": "docker",
+      "currentValueTemplate": "latest"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": [
         "/^contexts/_template/facets/.*\\.ya?ml$/",
         "/^contexts/_template/tests/.*\\.ya?ml$/"
       ],
