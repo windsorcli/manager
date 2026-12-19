@@ -20,7 +20,7 @@
         "/.*/"
       ],
       "labels": [
-        "chore"
+        "dependencies"
       ]
     },
     {
@@ -45,7 +45,7 @@
       "automergeType": "pr",
       "automergeStrategy": "squash",
       "labels": [
-        "chore"
+        "dependencies"
       ]
     },
     {
@@ -59,7 +59,7 @@
       "automergeType": "pr",
       "automergeStrategy": "squash",
       "labels": [
-        "chore"
+        "dependencies"
       ]
     },
     {
@@ -72,7 +72,7 @@
       "automergeType": "pr",
       "automergeStrategy": "squash",
       "labels": [
-        "chore"
+        "dependencies"
       ]
     },
     {
@@ -85,7 +85,7 @@
       "automergeType": "pr",
       "automergeStrategy": "squash",
       "labels": [
-        "chore"
+        "dependencies"
       ]
     },
     {
@@ -119,7 +119,7 @@
       "automergeType": "pr",
       "automergeStrategy": "squash",
       "labels": [
-        "chore"
+        "dependencies"
       ]
     },
     {
@@ -366,7 +366,10 @@
     "minimumReleaseAge": "7 days"
   },
   "platformAutomerge": true,
+  "addLabels": [
+    "dependencies"
+  ],
   "labels": [
-    "chore"
+    "dependencies"
   ]
 }

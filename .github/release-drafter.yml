@@ -4,6 +4,7 @@ categories:
   - title: 'Features'
     labels:
       - 'feature'
+      - 'enhancement'
   - title: 'Bug Fixes'
     labels:
       - 'bug'
@@ -11,6 +12,7 @@ categories:
     labels:
       - 'chore'
       - 'documentation'
+      - 'dependencies'
 change-template: '- $TITLE @$AUTHOR (#$NUMBER)'
 change-title-escapes: '\<*_&'
 version-resolver:
@@ -24,7 +26,9 @@ version-resolver:
     labels:
       - 'bug'
       - 'chore'
+      - 'enhancement'
       - 'documentation'
+      - 'dependencies'
   default: patch
 template: |
   ## Changes
