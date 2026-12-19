@@ -20,7 +20,7 @@
         "/.*/"
       ],
       "labels": [
-        "dependencies"
+        "chore"
       ]
     },
     {
@@ -45,8 +45,7 @@
       "automergeType": "pr",
       "automergeStrategy": "squash",
       "labels": [
-        "terraform",
-        "dependencies"
+        "chore"
       ]
     },
     {
@@ -60,7 +59,7 @@
       "automergeType": "pr",
       "automergeStrategy": "squash",
       "labels": [
-        "dependencies"
+        "chore"
       ]
     },
     {
@@ -73,8 +72,7 @@
       "automergeType": "pr",
       "automergeStrategy": "squash",
       "labels": [
-        "go",
-        "dependencies"
+        "chore"
       ]
     },
     {
@@ -87,7 +85,7 @@
       "automergeType": "pr",
       "automergeStrategy": "squash",
       "labels": [
-        "dependencies"
+        "chore"
       ]
     },
     {
@@ -121,7 +119,7 @@
       "automergeType": "pr",
       "automergeStrategy": "squash",
       "labels": [
-        "dependencies"
+        "chore"
       ]
     },
     {
@@ -368,10 +366,7 @@
     "minimumReleaseAge": "7 days"
   },
   "platformAutomerge": true,
-  "addLabels": [
-    "dependencies"
-  ],
   "labels": [
-    "dependencies"
+    "chore"
   ]
 }
