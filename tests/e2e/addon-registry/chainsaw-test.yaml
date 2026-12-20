@@ -1,0 +1,121 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/kyverno/chainsaw/main/.schemas/json/test-chainsaw-v1alpha1.json
+apiVersion: chainsaw.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: harbor
+  labels:
+    facet: addon-registry
+    scenario: registry
+spec:
+  steps:
+    - name: gateway-accepts-route
+      try:
+        - assert:
+            resource:
+              apiVersion: gateway.networking.k8s.io/v1
+              kind: HTTPRoute
+              metadata:
+                name: harbor
+                namespace: registry
+              status:
+                (length(parents) > `0`): true
+                (length(parents[?!(conditions[?type == 'Accepted' && status == 'True'] && conditions[?type == 'ResolvedRefs' && status == 'True'])]) == `0`): true
+      catch:
+        - events:
+            namespace: registry
+        - podLogs:
+            namespace: registry
+            tail: 200
+
+    - name: database-ready
+      try:
+        - assert:
+            resource:
+              apiVersion: postgresql.cnpg.io/v1
+              kind: Cluster
+              metadata:
+                name: harbor-db
+                namespace: registry
+              status:
+                (conditions[?type == 'Ready'] | [0].status): 'True'
+        - assert:
+            resource:
+              apiVersion: v1
+              kind: Secret
+              metadata:
+                name: harbor-db-ca-cert
+                namespace: registry
+      catch:
+        - events:
+            namespace: registry
+        - podLogs:
+            namespace: registry
+            tail: 200
+
+    - name: oidc-configured
+      try:
+        - script:
+            timeout: 6m
+            content: |
+              set -eu
+              for _ in $(seq 60); do
+                cond=$(kubectl -n registry get job/keycloak-harbor-oidc -o jsonpath='{.status.conditions[?(@.status=="True")].type}' 2>/dev/null || true)
+                case "$cond" in
+                  *Failed*)
+                    echo "job/keycloak-harbor-oidc failed" >&2
+                    kubectl -n registry logs -l batch.kubernetes.io/job-name=keycloak-harbor-oidc --tail=-1 >&2 || true
+                    exit 1 ;;
+                  *Complete*) break ;;
+                  *) sleep 5 ;;
+                esac
+              done
+              kubectl -n registry logs -l batch.kubernetes.io/job-name=keycloak-harbor-oidc --tail=-1 \
+                | grep -qE 'configured harbor for oidc auth'
+      catch:
+        - events:
+            namespace: registry
+        - podLogs:
+            namespace: registry
+            tail: 200
+
+    - name: gc-schedule-set
+      try:
+        - assert:
+            resource:
+              apiVersion: batch/v1
+              kind: Job
+              metadata:
+                name: harbor-gc
+                namespace: registry
+              status:
+                (conditions[?type == 'Complete'] | [0].status): 'True'
+      catch:
+        - events:
+            namespace: registry
+        - podLogs:
+            namespace: registry
+            tail: 200
+
+    - name: metrics-applied
+      try:
+        - assert:
+            resource:
+              apiVersion: monitoring.coreos.com/v1
+              kind: ServiceMonitor
+              metadata:
+                name: harbor
+                namespace: registry
+        - assert:
+            resource:
+              apiVersion: monitoring.coreos.com/v1
+              kind: PrometheusRule
+              metadata:
+                name: harbor-alerts
+                namespace: registry
+      catch:
+        - events:
+            namespace: registry
+        - podLogs:
+            namespace: registry
+            tail: 200
