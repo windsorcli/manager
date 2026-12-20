@@ -1,0 +1,42 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/kyverno/chainsaw/main/.schemas/json/test-chainsaw-v1alpha1.json
+apiVersion: chainsaw.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: omni-saml-client-registered
+  labels:
+    facet: addon-provisioning
+    scenario: identity-omni
+spec:
+  steps:
+    - name: saml-client-job-complete
+      try:
+        - script:
+            timeout: 6m
+            content: |
+              # An assert would block its full timeout on a Failed Job, so poll both conditions.
+              for _ in $(seq 60); do
+                cond=$(kubectl -n provisioning get job/keycloak-omni-saml-client \
+                  -o jsonpath='{.status.conditions[?(@.status=="True")].type}' 2>/dev/null || true)
+                case "$cond" in
+                  *Failed*)
+                    echo "job/keycloak-omni-saml-client failed" >&2
+                    kubectl -n provisioning logs -l batch.kubernetes.io/job-name=keycloak-omni-saml-client --tail=-1 >&2 || true
+                    exit 1 ;;
+                  *Complete*) exit 0 ;;
+                  *) sleep 5 ;;
+                esac
+              done
+              echo "job/keycloak-omni-saml-client did not finish in time" >&2
+              exit 1
+        - script:
+            content: |
+              # Every attempt's pod is read: `logs job/...` picks one arbitrary, possibly failed, attempt.
+              kubectl -n provisioning logs -l batch.kubernetes.io/job-name=keycloak-omni-saml-client --tail=-1 \
+                | grep -qE 'registered omni saml client|already registered'
+      catch:
+        - events:
+            namespace: provisioning
+        - podLogs:
+            namespace: provisioning
+            tail: 200

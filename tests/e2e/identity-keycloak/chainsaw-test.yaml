@@ -1,0 +1,47 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/kyverno/chainsaw/main/.schemas/json/test-chainsaw-v1alpha1.json
+apiVersion: chainsaw.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: keycloak-realm-and-route
+  labels:
+    facet: identity-client
+    scenario: identity-omni
+spec:
+  steps:
+    - name: realm-imported
+      try:
+        - assert:
+            resource:
+              apiVersion: k8s.keycloak.org/v2alpha1
+              kind: KeycloakRealmImport
+              metadata:
+                name: platform
+                namespace: system-identity
+              status:
+                (conditions[?type == 'Done'].status): ['True']
+      catch:
+        - events:
+            namespace: system-identity
+        - podLogs:
+            namespace: system-identity
+            tail: 200
+
+    - name: gateway-accepts-route
+      try:
+        - assert:
+            resource:
+              apiVersion: gateway.networking.k8s.io/v1
+              kind: HTTPRoute
+              metadata:
+                name: keycloak
+                namespace: system-identity
+              status:
+                (length(parents) > `0`): true
+                (length(parents[?!(conditions[?type == 'Accepted' && status == 'True'] && conditions[?type == 'ResolvedRefs' && status == 'True'])]) == `0`): true
+      catch:
+        - events:
+            namespace: system-identity
+        - podLogs:
+            namespace: system-identity
+            tail: 200

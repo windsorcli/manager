@@ -289,30 +289,6 @@ jobs:
         if: success() && steps.infra_diff.outputs.skip != 'true'
         run: task test:e2e SELECTOR=scenario=${{ matrix.scenario.name }}
 
-      # windsor up --wait already blocks on each Kustomization's Ready condition, which Flux
-      # only reports once every resource it applies passes kstatus health — Deployments
-      # rolled out, Jobs Complete. Re-checking rollout status here would just re-assert what
-      # getting past --wait already proved. What --wait can't prove is that the saml-client
-      # Job did the right thing rather than merely exiting 0, so check that explicitly.
-      - name: Verify the omni SAML client registered
-        if: success() && matrix.scenario.name == 'identity-omni' && steps.infra_diff.outputs.skip != 'true'
-        run: |
-          # kubectl wait --for=condition=complete blocks the full timeout on a Failed Job,
-          # since it never reaches Complete. Poll both conditions instead, so a real
-          # failure fails this step immediately.
-          for _ in $(seq 60); do
-            cond=$(kubectl -n provisioning get job/keycloak-omni-saml-client -o jsonpath='{.status.conditions[?(@.status=="True")].type}' 2>/dev/null || true)
-            case "$cond" in
-              *Failed*) echo "job/keycloak-omni-saml-client failed" >&2; kubectl -n provisioning logs -l batch.kubernetes.io/job-name=keycloak-omni-saml-client --tail=-1 >&2 || true; exit 1 ;;
-              *Complete*) break ;;
-              *) sleep 5 ;;
-            esac
-          done
-          # The Job retries pods while Keycloak cold-starts; read every pod's logs, since
-          # `logs job/...` picks one arbitrary attempt that may be a failed early one.
-          kubectl -n provisioning logs -l batch.kubernetes.io/job-name=keycloak-omni-saml-client --tail=-1 \
-            | grep -qE 'registered omni saml client|already registered'
-
       # windsor up --wait proves the Harbor pods rolled out; what it can't prove is that the
       # gateway accepted the route and resolved its backend, which is what makes harbor.<domain>
       # actually reachable. Assert both parent conditions across the HTTPRoute (driver-agnostic;
