@@ -84,9 +84,7 @@ spec:
                 namespace: provisioning
                 labels:
                   kubernetes.io/service-name: image-factory
-              endpoints:
-                - conditions:
-                    ready: true
+              (length(endpoints[?conditions.ready == `true`]) >= `1`): true
       catch:
         - events:
             namespace: provisioning
