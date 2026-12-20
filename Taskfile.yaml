@@ -99,6 +99,13 @@ tasks:
     cmds:
       - windsor test
 
+  test:e2e:
+    desc: |
+      Run the Chainsaw e2e tests against the cluster in the current kubeconfig (windsor env).
+      Pass a label selector with SELECTOR, for example: task test:e2e SELECTOR=scenario=image-factory
+    cmds:
+      - chainsaw test --config tests/e2e/.chainsaw.yaml --test-dir tests/e2e {{if .SELECTOR}}--selector {{.SELECTOR}}{{end}}
+
   test:omni:
     desc: |
       Boot a local QEMU Talos VM and register it with the local Omni instance over

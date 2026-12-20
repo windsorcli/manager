@@ -84,6 +84,17 @@ jobs:
         with:
           tools: terraform
 
+      - name: Install Chainsaw
+        uses: kyverno/action-install-chainsaw@1223ef75bedeb59c4e7b5455463d4316e76dff01 # main
+        with:
+          # renovate: datasource=github-releases depName=chainsaw package=kyverno/chainsaw
+          release: v0.2.15
+
+      - name: Lint Chainsaw tests
+        run: |
+          chainsaw lint configuration -f tests/e2e/.chainsaw.yaml
+          find tests/e2e -name chainsaw-test.yaml -print0 | xargs -0 -n1 chainsaw lint test -f
+
       - name: Run terraform fmt
         run: terraform fmt -check -recursive
 
@@ -207,7 +218,7 @@ jobs:
         if: steps.infra_diff.outputs.skip != 'true'
         uses: windsorcli/core/.github/actions/setup-tools@698e18dc9730edc2f90fb47e097de2a65094437b # main
         with:
-          tools: terraform,kubectl,flux,support-bundle
+          tools: terraform,task,kubectl,flux,support-bundle
 
       - name: Install Windsor CLI
         if: steps.infra_diff.outputs.skip != 'true'
@@ -267,23 +278,16 @@ jobs:
         timeout-minutes: ${{ matrix.scenario.up_timeout }}
         run: windsor up --verbose --wait
 
-      # windsor up --wait proves the pod rolled out. It doesn't prove the gateway accepted
-      # the route. Same check as Harbor's below, against the image-factory route.
-      - name: Verify the image factory is reachable through the gateway
-        if: success() && matrix.scenario.name == 'image-factory' && steps.infra_diff.outputs.skip != 'true'
-        run: |
-          for _ in $(seq 30); do
-            conds=$(kubectl -n provisioning get httproute image-factory \
-              -o jsonpath='{.status.parents[*].conditions[?(@.type=="Accepted")].status} {.status.parents[*].conditions[?(@.type=="ResolvedRefs")].status}' 2>/dev/null || true)
-            case "$conds" in
-              *False*|*Unknown*|" "|"") sleep 5 ;;
-              *True*) echo "image-factory route programmed: $conds"; exit 0 ;;
-              *) sleep 5 ;;
-            esac
-          done
-          echo "image-factory HTTPRoute not programmed by the gateway (Accepted/ResolvedRefs): '$conds'" >&2
-          kubectl -n provisioning get httproute image-factory -o yaml >&2 || true
-          exit 1
+      - name: Install Chainsaw
+        if: steps.infra_diff.outputs.skip != 'true'
+        uses: kyverno/action-install-chainsaw@1223ef75bedeb59c4e7b5455463d4316e76dff01 # main
+        with:
+          # renovate: datasource=github-releases depName=chainsaw package=kyverno/chainsaw
+          release: v0.2.15
+
+      - name: Run e2e tests
+        if: success() && steps.infra_diff.outputs.skip != 'true'
+        run: task test:e2e SELECTOR=scenario=${{ matrix.scenario.name }}
 
       # windsor up --wait already blocks on each Kustomization's Ready condition, which Flux
       # only reports once every resource it applies passes kstatus health — Deployments
