@@ -1,5 +1,7 @@
 # Manager
 
+[![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/windsorcli/manager/badge)](https://scorecard.dev/viewer/?uri=github.com/windsorcli/manager)
+
 Manager is a Windsor blueprint for a management cluster. It layers on top of
 [Core](https://github.com/windsorcli/core), which brings up the Kubernetes platform, and
 adds the services that provision and operate a fleet of downstream clusters.
