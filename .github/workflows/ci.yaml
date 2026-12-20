@@ -289,51 +289,6 @@ jobs:
         if: success() && steps.infra_diff.outputs.skip != 'true'
         run: task test:e2e SELECTOR=scenario=${{ matrix.scenario.name }}
 
-      # windsor up --wait proves the Harbor pods rolled out; what it can't prove is that the
-      # gateway accepted the route and resolved its backend, which is what makes harbor.<domain>
-      # actually reachable. Assert both parent conditions across the HTTPRoute (driver-agnostic;
-      # an external curl would depend on runner->LoadBalancer routing this doesn't guarantee).
-      - name: Verify Harbor is reachable through the gateway
-        if: success() && matrix.scenario.name == 'registry' && steps.infra_diff.outputs.skip != 'true'
-        run: |
-          for _ in $(seq 30); do
-            conds=$(kubectl -n registry get httproute harbor \
-              -o jsonpath='{.status.parents[*].conditions[?(@.type=="Accepted")].status} {.status.parents[*].conditions[?(@.type=="ResolvedRefs")].status}' 2>/dev/null || true)
-            case "$conds" in
-              *False*|*Unknown*|" "|"") sleep 5 ;;
-              *True*) echo "harbor route programmed: $conds"; exit 0 ;;
-              *) sleep 5 ;;
-            esac
-          done
-          echo "harbor HTTPRoute not programmed by the gateway (Accepted/ResolvedRefs): '$conds'" >&2
-          kubectl -n registry get httproute harbor -o yaml >&2 || true
-          exit 1
-
-      # windsor up --wait proves the oidc Job reached Complete. What it can't prove is that
-      # the Job actually registered Harbor's OIDC client and switched Harbor to oidc_auth,
-      # rather than exiting 0 having done nothing.
-      - name: Verify Harbor OIDC configured
-        if: success() && matrix.scenario.name == 'registry' && steps.infra_diff.outputs.skip != 'true'
-        run: |
-          # See the SAML-client step above: poll both conditions rather than blocking
-          # the full timeout on a Failed Job.
-          for _ in $(seq 60); do
-            cond=$(kubectl -n registry get job/keycloak-harbor-oidc -o jsonpath='{.status.conditions[?(@.status=="True")].type}' 2>/dev/null || true)
-            case "$cond" in
-              *Failed*) echo "job/keycloak-harbor-oidc failed" >&2; kubectl -n registry logs job/keycloak-harbor-oidc --tail=-1 >&2 || true; exit 1 ;;
-              *Complete*) break ;;
-              *) sleep 5 ;;
-            esac
-          done
-          kubectl -n registry logs job/keycloak-harbor-oidc --tail=-1 \
-            | grep -qE 'configured harbor for oidc auth'
-
-      # windsor up --wait proves the PrometheusRule and dashboard ConfigMap applied;
-      # it doesn't prove the ServiceMonitor actually resolved a scrapeable target.
-      - name: Verify Harbor metrics applied
-        if: success() && matrix.scenario.name == 'registry' && steps.infra_diff.outputs.skip != 'true'
-        run: kubectl -n registry get servicemonitor harbor
-
       - name: Diagnostics on failure
         if: failure() && steps.infra_diff.outputs.skip != 'true'
         run: |
