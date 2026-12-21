@@ -1,0 +1,67 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/kyverno/chainsaw/main/.schemas/json/test-chainsaw-v1alpha1.json
+apiVersion: chainsaw.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: omni-available-and-routes
+  labels:
+    facet: addon-provisioning
+    scenario: identity-omni
+spec:
+  steps:
+    - name: omni-available
+      try:
+        - assert:
+            resource:
+              apiVersion: apps/v1
+              kind: Deployment
+              metadata:
+                name: omni
+                namespace: provisioning
+              status:
+                (conditions[?type == 'Available'].status): ['True']
+      catch:
+        - events:
+            namespace: provisioning
+        - podLogs:
+            namespace: provisioning
+            tail: 200
+
+    - name: gateway-accepts-routes
+      try:
+        - assert:
+            resource:
+              apiVersion: gateway.networking.k8s.io/v1
+              kind: HTTPRoute
+              metadata:
+                name: omni-api
+                namespace: provisioning
+              status:
+                (length(parents) > `0`): true
+                (length(parents[?!(conditions[?type == 'Accepted' && status == 'True'] && conditions[?type == 'ResolvedRefs' && status == 'True'])]) == `0`): true
+        - assert:
+            resource:
+              apiVersion: gateway.networking.k8s.io/v1
+              kind: HTTPRoute
+              metadata:
+                name: omni-kube-proxy
+                namespace: provisioning
+              status:
+                (length(parents) > `0`): true
+                (length(parents[?!(conditions[?type == 'Accepted' && status == 'True'] && conditions[?type == 'ResolvedRefs' && status == 'True'])]) == `0`): true
+        - assert:
+            resource:
+              apiVersion: gateway.networking.k8s.io/v1
+              kind: HTTPRoute
+              metadata:
+                name: omni-machine-api
+                namespace: provisioning
+              status:
+                (length(parents) > `0`): true
+                (length(parents[?!(conditions[?type == 'Accepted' && status == 'True'] && conditions[?type == 'ResolvedRefs' && status == 'True'])]) == `0`): true
+      catch:
+        - events:
+            namespace: provisioning
+        - podLogs:
+            namespace: provisioning
+            tail: 200
