@@ -1,0 +1,108 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/kyverno/chainsaw/main/.schemas/json/test-chainsaw-v1alpha1.json
+apiVersion: chainsaw.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: image-factory-wiring
+  labels:
+    facet: addon-provisioning
+    scenario: image-factory
+spec:
+  steps:
+    - name: cache-signing-key-secret
+      try:
+        - assert:
+            resource:
+              apiVersion: v1
+              kind: Secret
+              metadata:
+                name: image-factory-cache-signing-key
+                namespace: provisioning
+              data:
+                (length(keys(@)) > `0`): true
+                (contains(keys(@), 'cache-signing.key')): true
+      catch:
+        - events:
+            namespace: provisioning
+        - podLogs:
+            namespace: provisioning
+            selector: app.kubernetes.io/name=image-factory
+            tail: 200
+
+    - name: registry-backend-wired
+      try:
+        - assert:
+            resource:
+              apiVersion: helm.toolkit.fluxcd.io/v2
+              kind: HelmRelease
+              metadata:
+                name: image-factory
+                namespace: provisioning
+              spec:
+                values:
+                  config:
+                    artifacts:
+                      schematic:
+                        (length(registry) > `0`): true
+                      installer:
+                        internal:
+                          (length(registry) > `0`): true
+                    cache:
+                      oci:
+                        (length(registry) > `0`): true
+                    http:
+                      (contains(externalURL, '://factory.')): true
+      catch:
+        - events:
+            namespace: provisioning
+        - describe:
+            apiVersion: helm.toolkit.fluxcd.io/v2
+            kind: HelmRelease
+            name: image-factory
+            namespace: provisioning
+        - podLogs:
+            namespace: provisioning
+            selector: app.kubernetes.io/name=image-factory
+            tail: 200
+
+    - name: service-has-ready-endpoint
+      try:
+        - assert:
+            resource:
+              apiVersion: apps/v1
+              kind: Deployment
+              metadata:
+                name: image-factory
+                namespace: provisioning
+              status:
+                (availableReplicas >= `1`): true
+        - assert:
+            resource:
+              apiVersion: discovery.k8s.io/v1
+              kind: EndpointSlice
+              metadata:
+                namespace: provisioning
+                labels:
+                  kubernetes.io/service-name: image-factory
+              (length(endpoints[?conditions.ready == `true`]) >= `1`): true
+      catch:
+        - events:
+            namespace: provisioning
+        - podLogs:
+            namespace: provisioning
+            selector: app.kubernetes.io/name=image-factory
+            tail: 200
+
+    # Goes through the API server's service proxy, so no LoadBalancer route is involved.
+    - name: factory-serves-http
+      try:
+        - script:
+            content: |
+              kubectl get --raw "/api/v1/namespaces/provisioning/services/image-factory:8080/proxy/" > /dev/null
+      catch:
+        - events:
+            namespace: provisioning
+        - podLogs:
+            namespace: provisioning
+            selector: app.kubernetes.io/name=image-factory
+            tail: 200
