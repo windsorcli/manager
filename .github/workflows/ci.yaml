@@ -139,7 +139,7 @@ jobs:
           tools: terraform,task,yq,promtool,kustomize
 
       - name: Install Windsor CLI
-        uses: windsorcli/action@d96545536f9fce2537e62027cc8d9ce72b5427a3 # main
+        uses: windsorcli/action@d025746e8466b83d7157f65cf962b5d02a88d332 # main
         with:
           ref: main
           context: local
@@ -222,7 +222,7 @@ jobs:
 
       - name: Install Windsor CLI
         if: steps.infra_diff.outputs.skip != 'true'
-        uses: windsorcli/action@d96545536f9fce2537e62027cc8d9ce72b5427a3 # main
+        uses: windsorcli/action@d025746e8466b83d7157f65cf962b5d02a88d332 # main
         with:
           ref: main
           context: local
@@ -356,7 +356,7 @@ jobs:
           tools: terraform
 
       - name: Install Windsor CLI
-        uses: windsorcli/action@d96545536f9fce2537e62027cc8d9ce72b5427a3 # main
+        uses: windsorcli/action@d025746e8466b83d7157f65cf962b5d02a88d332 # main
         with:
           ref: main
           context: local
