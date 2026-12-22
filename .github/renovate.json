@@ -1,27 +1,22 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
-    "config:recommended",
     "github>aquaproj/aqua-renovate-config#2.16.0",
-    ":dependencyDashboard",
+    "github>windsorcli/.github//renovate/default#v1.0.2",
     "docker:pinDigests"
   ],
   "packageRules": [
     {
-      "description": "Pin GitHub Actions to specific commit SHAs",
+      "description": "Pin and automerge GitHub Actions. The preset has the windsorcli rule.",
       "matchManagers": [
         "github-actions"
       ],
       "pinDigests": true,
-      "enabled": true,
       "automerge": true,
       "automergeType": "pr",
       "automergeStrategy": "squash",
       "matchPackageNames": [
-        "/.*/"
-      ],
-      "labels": [
-        "dependencies"
+        "!windsorcli/**"
       ]
     },
     {
@@ -44,50 +39,39 @@
       ],
       "automerge": true,
       "automergeType": "pr",
-      "automergeStrategy": "squash",
-      "labels": [
-        "dependencies"
-      ]
+      "automergeStrategy": "squash"
     },
     {
+      "description": "Automerge minor and patch updates on main. A patch line takes only patch updates.",
+      "matchBaseBranches": [
+        "main"
+      ],
       "matchUpdateTypes": [
-        "major",
         "minor",
         "patch"
       ],
       "enabled": true,
       "automerge": true,
       "automergeType": "pr",
-      "automergeStrategy": "squash",
-      "labels": [
-        "dependencies"
-      ]
+      "automergeStrategy": "squash"
     },
     {
       "description": "Update Go modules",
       "matchManagers": [
         "gomod"
       ],
-      "enabled": true,
       "automerge": true,
       "automergeType": "pr",
-      "automergeStrategy": "squash",
-      "labels": [
-        "dependencies"
-      ]
+      "automergeStrategy": "squash"
     },
     {
       "description": "Update Taskfile dependencies",
       "matchFileNames": [
         "Taskfile.yaml"
       ],
-      "enabled": true,
       "automerge": true,
       "automergeType": "pr",
-      "automergeStrategy": "squash",
-      "labels": [
-        "dependencies"
-      ]
+      "automergeStrategy": "squash"
     },
     {
       "matchPackageNames": [
@@ -115,13 +99,9 @@
         "docker"
       ],
       "pinDigests": true,
-      "enabled": true,
       "automerge": true,
       "automergeType": "pr",
-      "automergeStrategy": "squash",
-      "labels": [
-        "dependencies"
-      ]
+      "automergeStrategy": "squash"
     },
     {
       "description": "Pin ghcr.io/distribution/distribution at 3.0.0 - bug in 3.1.0",
@@ -142,7 +122,10 @@
       "matchManagers": [
         "github-actions"
       ],
-      "minimumReleaseAge": "7 days"
+      "minimumReleaseAge": "7 days",
+      "matchPackageNames": [
+        "!windsorcli/**"
+      ]
     },
     {
       "description": "Wait 7 days before updating aqua packages",
@@ -359,10 +342,8 @@
     "minimumReleaseAge": "7 days"
   },
   "platformAutomerge": true,
-  "addLabels": [
-    "dependencies"
-  ],
-  "labels": [
-    "dependencies"
+  "baseBranchPatterns": [
+    "main",
+    "release/v0.0.x"
   ]
 }
