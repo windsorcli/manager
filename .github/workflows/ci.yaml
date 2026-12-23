@@ -80,7 +80,7 @@ jobs:
           fi
 
       - name: Setup tools
-        uses: windsorcli/core/.github/actions/setup-tools@97408f2682d91d34074e0e8054a44d818658d0c4 # main
+        uses: windsorcli/core/.github/actions/setup-tools@68a99d1a2b8688e2cfd5f7130e0242cd0c944677 # main
         with:
           tools: terraform
 
@@ -134,7 +134,7 @@ jobs:
       # (windsor CLI), the PrometheusRule unit tests (yq + promtool), and the kustomize
       # build check (kustomize).
       - name: Setup tools
-        uses: windsorcli/core/.github/actions/setup-tools@97408f2682d91d34074e0e8054a44d818658d0c4 # main
+        uses: windsorcli/core/.github/actions/setup-tools@68a99d1a2b8688e2cfd5f7130e0242cd0c944677 # main
         with:
           tools: terraform,task,yq,promtool,kustomize
 
@@ -212,11 +212,11 @@ jobs:
       # br_netfilter, disk reclaim, and the Docker data-root relocation the cluster needs.
       - name: Prepare runner
         if: steps.infra_diff.outputs.skip != 'true'
-        uses: windsorcli/core/.github/actions/prepare-runner@97408f2682d91d34074e0e8054a44d818658d0c4 # main
+        uses: windsorcli/core/.github/actions/prepare-runner@68a99d1a2b8688e2cfd5f7130e0242cd0c944677 # main
 
       - name: Setup tools
         if: steps.infra_diff.outputs.skip != 'true'
-        uses: windsorcli/core/.github/actions/setup-tools@97408f2682d91d34074e0e8054a44d818658d0c4 # main
+        uses: windsorcli/core/.github/actions/setup-tools@68a99d1a2b8688e2cfd5f7130e0242cd0c944677 # main
         with:
           tools: terraform,task,kubectl,flux,support-bundle
 
@@ -351,7 +351,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup tools
-        uses: windsorcli/core/.github/actions/setup-tools@97408f2682d91d34074e0e8054a44d818658d0c4 # main
+        uses: windsorcli/core/.github/actions/setup-tools@68a99d1a2b8688e2cfd5f7130e0242cd0c944677 # main
         with:
           tools: terraform
 
@@ -379,7 +379,7 @@ jobs:
           esac
 
       - name: Publish OCI package
-        uses: windsorcli/core/.github/actions/publish-oci@97408f2682d91d34074e0e8054a44d818658d0c4 # main
+        uses: windsorcli/core/.github/actions/publish-oci@68a99d1a2b8688e2cfd5f7130e0242cd0c944677 # main
         with:
           image: ghcr.io/windsorcli/manager
           token: ${{ secrets.GITHUB_TOKEN }}
