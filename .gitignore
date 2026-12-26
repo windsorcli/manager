@@ -16,7 +16,7 @@ contexts/**/.gcp/
 # macOS system files
 **/.DS_Store
 
-# scripts/test-prometheus-rules.sh promtool scratch output
+# promtool rule files rendered by task test:prometheus-rules
 **/.rendered-rule.yml
 
 # IDE user config

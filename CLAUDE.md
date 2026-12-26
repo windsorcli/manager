@@ -25,7 +25,7 @@ Skills are defined in `.claude/skills/` and are discovered automatically by Clau
 
 5. **Kustomize authoring** — follow `kustomize-author` and `kustomize/GUIDELINES.md` for timeout/interval rules and base/resources/components layering.
 
-6. **Testing** — follow `windsor-test` for `.test.yaml` format. Run `task test` (or `windsor test` for blueprint-only) before considering work done.
+6. **Testing** — a test of cluster behavior MUST be a Chainsaw test in `tests/e2e/`. Do not add a shell test script. Facet tests are `.test.yaml` files and Terraform tests are `.tftest.hcl` files. Follow `windsor-test`, and run `task test` (or `windsor test` for blueprint-only) before considering work done.
 
 7. **PRs** — use `create-pr` to push and open/update a PR, and `address-pr-feedback` to work through review comments and CI failures one finding at a time.
 
