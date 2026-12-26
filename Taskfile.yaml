@@ -40,8 +40,13 @@ tasks:
   test:prometheus-rules:
     desc: Unit-test PrometheusRule alerting rules via promtool
     silent: true
+    vars:
+      RULE_TESTS:
+        sh: find kustomize -name prometheus-rule.test.yaml
     cmds:
-      - scripts/test-prometheus-rules.sh
+      - for: { var: RULE_TESTS }
+        cmd: yq '.spec' {{dir .ITEM}}/prometheus-rule.yaml > {{dir .ITEM}}/.rendered-rule.yml
+      - promtool test rules {{.RULE_TESTS | splitLines | join " "}}
 
   test:terraform:
     desc: Run Terraform tests (all or specific module)

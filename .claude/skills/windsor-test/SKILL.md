@@ -1,6 +1,6 @@
 ---
 name: windsor-test
-description: Run and fix Windsor blueprint (facet) tests and Terraform module tests. Knows .test.yaml format, how windsor test works, and how to diagnose failures.
+description: Write, run and fix Windsor blueprint (facet) tests, Terraform module tests, and Chainsaw cluster tests. Knows .test.yaml format, how windsor test works, and how to diagnose failures.
 ---
 
 # Windsor Test
@@ -9,6 +9,7 @@ description: Run and fix Windsor blueprint (facet) tests and Terraform module te
 - Adding or modifying facets in `contexts/_template/facets/`
 - Adding or modifying test cases in `contexts/_template/tests/`
 - Modifying Terraform modules under `terraform/`
+- Adding or modifying a test of cluster behavior in `tests/e2e/`
 - A test is failing and needs diagnosis and fixing
 - Asked to verify a feature is tested
 
@@ -19,6 +20,22 @@ task test                                        # all tests (terraform + bluepr
 task test:blueprint                              # windsor test — all .test.yaml files
 task test:terraform                              # all terraform modules
 task test:terraform -- terraform/cluster/talos  # specific terraform module
+```
+
+## Cluster tests
+
+A `.test.yaml` case checks what the facets render. A Chainsaw test checks what the rendered resources do on a cluster, such as a route the Gateway accepts, a Job that completes, or a Service that answers. Put it in `tests/e2e/<name>/chainsaw-test.yaml`, and do not write a shell test script.
+
+Set `metadata.labels.scenario` to a scenario in the `integration` matrix of `.github/workflows/ci.yaml`. CI selects tests by that label, so a test without a matching one never runs there.
+
+Use the native steps `apply`, `assert`, `error`, `wait` and `proxy` first. Use `script` or `command` only for a check that none of them can make. To run a client inside the cluster, apply a Job and assert that it succeeds.
+
+```bash
+chainsaw lint test -f tests/e2e/<name>/chainsaw-test.yaml
+```
+
+```bash
+task test:e2e SELECTOR=scenario=<scenario>
 ```
 
 ## Blueprint test file structure

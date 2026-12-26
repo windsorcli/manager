@@ -96,9 +96,13 @@ spec:
     # Goes through the API server's service proxy, so no LoadBalancer route is involved.
     - name: factory-serves-http
       try:
-        - script:
-            content: |
-              kubectl get --raw "/api/v1/namespaces/provisioning/services/image-factory:8080/proxy/" > /dev/null
+        - proxy:
+            apiVersion: v1
+            kind: Service
+            namespace: provisioning
+            name: image-factory
+            port: '8080'
+            path: /
       catch:
         - events:
             namespace: provisioning
