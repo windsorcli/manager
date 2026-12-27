@@ -9,7 +9,7 @@ substitutions:
     description: "Base hostname Harbor's UI/API advertises, from `registry.harbor.hostname` or derived as `harbor.<domain>`. Includes the docker-desktop `:8443` port suffix where the chart's own `externalURL` needs it."
   harbor_storage_class:
     required_when: "`registry.driver` is `harbor`"
-    description: "Storage class for the registry PVC when no object store backs it. Defaults to `cluster.storage.class`, or `single`."
+    description: "Storage class for the registry PVC when no object store backs it. Defaults to `single`."
   harbor_registry_size:
     required_when: "`registry.driver` is `harbor`"
     description: "Size of the registry PVC when no object store backs it. Defaults to `20Gi`."
@@ -27,7 +27,7 @@ substitutions:
     description: "S3 endpoint Harbor's registry writes to, from `object_store.endpoint`."
   registry_storage_class:
     required_when: "`registry.driver` is `distribution`"
-    description: "Storage class for the distribution driver's PVC when no object store backs it. Defaults to `cluster.storage.class`, or `single`."
+    description: "Storage class for the distribution driver's PVC when no object store backs it. Defaults to `single`."
   registry_storage_size:
     required_when: "`registry.driver` is `distribution`"
     description: "Size of the distribution driver's PVC when no object store backs it. Defaults to `registry.distribution.storage_size`, or `10Gi`."

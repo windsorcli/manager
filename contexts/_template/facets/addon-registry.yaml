@@ -199,10 +199,10 @@ flux:
         - "${registry_effective.distribution == true && distribution_effective.auth == true ? 'distribution/auth' : ''}"
       substitutions:
         harbor_hostname: "${harbor_effective.hostname}${registry_effective.port_suffix}"
-        harbor_storage_class: "${cluster.storage.class ?? 'single'}"
+        harbor_storage_class: single
         harbor_registry_size: "${registry.harbor.registry_size ?? '20Gi'}"
         # Used only by the distribution driver's own install/pvc/s3 components.
-        registry_storage_class: "${cluster.storage.class ?? 'single'}"
+        registry_storage_class: single
         registry_storage_size: "${registry.distribution.storage_size ?? '10Gi'}"
         registry_replicas: "${topology == 'ha' && registry_effective.s3 == true ? 2 : 1}"
         # Matches the bucket name the terraform block above provisions.

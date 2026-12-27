@@ -68,13 +68,13 @@ Image factory pulls and pushes in-cluster and cannot do so anonymously once auth
 | Name | Required when | Effect |
 |---|---|---|
 | `harbor_hostname` | `registry.driver` is `harbor` | Base hostname Harbor's UI/API advertises, from `registry.harbor.hostname` or derived as `harbor.<domain>`. Includes the docker-desktop `:8443` port suffix where the chart's own `externalURL` needs it. |
-| `harbor_storage_class` | `registry.driver` is `harbor` | Storage class for the registry PVC when no object store backs it. Defaults to `cluster.storage.class`, or `single`. |
+| `harbor_storage_class` | `registry.driver` is `harbor` | Storage class for the registry PVC when no object store backs it. Defaults to `single`. |
 | `harbor_registry_size` | `registry.driver` is `harbor` | Size of the registry PVC when no object store backs it. Defaults to `20Gi`. |
 | `harbor_db_storage_size` | `registry.driver` is `harbor` | Size of the PVC backing Harbor's dedicated CNPG database, from `registry.harbor.db_storage_size`. Defaults to `5Gi`. |
 | `harbor_registry_bucket` | `harbor/s3` | Bucket backing Harbor's registry. Built from `object_store.prefix`, the same expression the object-store Terraform module provisions. |
 | `harbor_registry_region` | `harbor/s3` | Region embedded in the S3 v4 signature, from `object_store.region`. |
 | `harbor_registry_endpoint` | `harbor/s3` | S3 endpoint Harbor's registry writes to, from `object_store.endpoint`. |
-| `registry_storage_class` | `registry.driver` is `distribution` | Storage class for the distribution driver's PVC when no object store backs it. Defaults to `cluster.storage.class`, or `single`. |
+| `registry_storage_class` | `registry.driver` is `distribution` | Storage class for the distribution driver's PVC when no object store backs it. Defaults to `single`. |
 | `registry_storage_size` | `registry.driver` is `distribution` | Size of the distribution driver's PVC when no object store backs it. Defaults to `registry.distribution.storage_size`, or `10Gi`. |
 | `registry_replicas` | `registry.driver` is `distribution` | Replica count for the distribution driver's StatefulSet. 2 under `topology: ha` when object storage backs it (a PVC cannot take two), else 1. |
 | `registry_bucket` | `distribution/s3` | Bucket backing the distribution driver. Built from `object_store.prefix`, the same expression the object-store Terraform module provisions. |
