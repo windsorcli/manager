@@ -375,7 +375,7 @@ flux:
         omni_kube_proxy_hostname: "${omni_effective.kube_proxy_hostname}${omni_effective.external_port_suffix}"
         omni_machine_api_hostname: "${omni_effective.machine_api_hostname}${omni_effective.external_port_suffix}"
         omni_persistence_size: "${provisioning.omni.persistence_size ?? '16Gi'}"
-        omni_persistence_storage_class: "${cluster.storage.class ?? 'single'}"
+        omni_persistence_storage_class: single
         # config.registries.imageFactoryBaseURL. This one value serves two
         # purposes in Omni's own client (client/pkg/imagefactory/client.go): its
         # own reconciliation calls, and the download links it hands back to an
