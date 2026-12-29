@@ -9,7 +9,7 @@ substitutions:
     description: "Base hostname Harbor's UI/API advertises, from `registry.harbor.hostname` or derived as `harbor.<domain>`. Includes the docker-desktop `:8443` port suffix where the chart's own `externalURL` needs it."
   harbor_storage_class:
     required_when: "`registry.driver` is `harbor`"
-    description: "Storage class for the registry PVC when no object store backs it. Defaults to `single`."
+    description: "Storage class for the registry, job service, Redis, and Trivy volumes, from `registry.storage_class`, else Core's `storage_classes.app_data`. Empty leaves it to the cluster default."
   harbor_registry_size:
     required_when: "`registry.driver` is `harbor`"
     description: "Size of the registry PVC when no object store backs it. Defaults to `20Gi`."
@@ -26,8 +26,8 @@ substitutions:
     required_when: "`harbor/s3`"
     description: "S3 endpoint Harbor's registry writes to, from `object_store.endpoint`."
   registry_storage_class:
-    required_when: "`registry.driver` is `distribution`"
-    description: "Storage class for the distribution driver's PVC when no object store backs it. Defaults to `single`."
+    required_when: "`distribution/pvc/storage-class`"
+    description: "Storage class for the distribution driver's PVC, from `registry.storage_class`, else Core's `storage_classes.app_data`."
   registry_storage_size:
     required_when: "`registry.driver` is `distribution`"
     description: "Size of the distribution driver's PVC when no object store backs it. Defaults to `registry.distribution.storage_size`, or `10Gi`."
@@ -108,6 +108,9 @@ components:
   distribution/pvc:
     enable_when: "`registry.driver` is `distribution` and no object store backs it"
     description: "Backs the distribution driver with a PersistentVolumeClaim on the cluster's default storage class."
+  distribution/pvc/storage-class:
+    enable_when: "`distribution/pvc` and the resolved storage class is not empty"
+    description: "Sets `storageClassName` on the distribution driver's volume claim template."
   distribution/s3:
     enable_when: "`registry.driver` is `distribution` and `object_store.driver` is `hetzner` or `aws`"
     description: "Backs the distribution driver with a bucket from the platform's object store instead of a PVC."

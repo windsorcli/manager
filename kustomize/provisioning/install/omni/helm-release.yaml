@@ -85,7 +85,7 @@ spec:
       existingSecret: omni-etcd-encryption-key
     persistence:
       enabled: true
-      storageClassName: ${omni_persistence_storage_class}
+      storageClassName: "${omni_persistence_storage_class}"
       size: ${omni_persistence_size}
     # main and k8sProxy stay ClusterIP (chart default). wireguard defaults to
     # ClusterIP too (cilium driver routes it through a dedicated Gateway); the

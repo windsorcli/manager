@@ -8,6 +8,12 @@ metadata:
 # set, the default) or harbor (opt-in, full-featured).
 when: registry.enabled == true
 
+requires:
+  - when: registry.storage_class == 'replicated' && storage_classes.replicated != true
+    message: >-
+      registry.storage_class is replicated, but this cluster has no replicated class. Use a replicated storage driver,
+      or remove registry.storage_class.
+
 # =============================================================================
 # Terraform — Harbor admin password, object-store buckets
 # =============================================================================
@@ -82,6 +88,7 @@ config:
           ? 'harbor.registry.svc.cluster.local'
           : 'distribution.registry.svc.cluster.local:5000'}
       insecure: true
+      storage_class: "${(registry.storage_class ?? '') != '' ? registry.storage_class : storage_classes.app_data}"
       harbor: "${(registry.driver ?? 'distribution') == 'harbor'}"
       distribution: "${(registry.driver ?? 'distribution') == 'distribution'}"
       # The object store drivers whose buckets the terraform blocks above provision.
@@ -196,13 +203,16 @@ flux:
         - "${registry_effective.distribution == true ? 'distribution' : ''}"
         - "${registry_effective.distribution == true && registry_effective.s3 == true ? 'distribution/s3' : ''}"
         - "${registry_effective.distribution == true && registry_effective.s3 != true ? 'distribution/pvc' : ''}"
+        - >-
+          ${registry_effective.distribution == true && registry_effective.s3 != true &&
+          registry_effective.storage_class != '' ? 'distribution/pvc/storage-class' : ''}
         - "${registry_effective.distribution == true && distribution_effective.auth == true ? 'distribution/auth' : ''}"
       substitutions:
         harbor_hostname: "${harbor_effective.hostname}${registry_effective.port_suffix}"
-        harbor_storage_class: single
+        harbor_storage_class: "${registry_effective.storage_class}"
         harbor_registry_size: "${registry.harbor.registry_size ?? '20Gi'}"
         # Used only by the distribution driver's own install/pvc/s3 components.
-        registry_storage_class: single
+        registry_storage_class: "${registry_effective.storage_class}"
         registry_storage_size: "${registry.distribution.storage_size ?? '10Gi'}"
         registry_replicas: "${topology == 'ha' && registry_effective.s3 == true ? 2 : 1}"
         # Matches the bucket name the terraform block above provisions.

@@ -172,11 +172,11 @@ jobs:
           # registry also runs Harbor and CNPG alongside it, so it gets the most room.
           # image-factory is the lightest track.
           - name: image-factory
-            sets: --set provisioning.image_factory.enabled=true
+            sets: --set provisioning.image_factory.enabled=true --set registry.storage_class=single
             up_timeout: 15
             job_timeout: 30
           - name: identity-omni
-            sets: --set identity.enabled=true --set provisioning.omni.enabled=true
+            sets: --set identity.enabled=true --set provisioning.omni.enabled=true --set provisioning.storage_class=single
             up_timeout: 30
             job_timeout: 45
           # identity.enabled=true turns on Harbor's OIDC job (see addon-registry.yaml
@@ -184,7 +184,7 @@ jobs:
           # wiring actually works, only that Harbor itself installs.
           # telemetry.logs and observability off: the 4-CPU node has no CPU request headroom left for Keycloak.
           - name: registry
-            sets: --set registry.enabled=true --set registry.driver=harbor --set identity.enabled=true --set telemetry.metrics.enabled=true --set telemetry.logs.enabled=false --set observability.enabled=false
+            sets: --set registry.enabled=true --set registry.driver=harbor --set identity.enabled=true --set telemetry.metrics.enabled=true --set telemetry.logs.enabled=false --set observability.enabled=false --set registry.storage_class=single
             up_timeout: 40
             job_timeout: 55
     steps:

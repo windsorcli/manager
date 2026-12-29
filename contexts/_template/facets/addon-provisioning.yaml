@@ -14,6 +14,10 @@ when: >-
   provisioning.omni.enabled == true
 
 requires:
+  - when: provisioning.storage_class == 'replicated' && storage_classes.replicated != true
+    message: >-
+      provisioning.storage_class is replicated, but this cluster has no replicated class. Use a replicated storage driver,
+      or remove provisioning.storage_class.
   # Omni only — image_factory has no requirements of its own beyond
   # config-object-store.yaml's shared object_store checks.
   - when: provisioning_effective.omni == true
@@ -197,6 +201,8 @@ config:
   # the same constraint image-factory's own factory.<domain> route works within.
   - name: omni_effective
     value:
+      storage_class: >-
+        ${(provisioning.storage_class ?? '') != '' ? provisioning.storage_class : storage_classes.app_data}
       domain: >-
         ${(dns.public_domain ?? '') == ''
           ? (dns.private_domain ?? dns.domain ?? '')
@@ -375,7 +381,7 @@ flux:
         omni_kube_proxy_hostname: "${omni_effective.kube_proxy_hostname}${omni_effective.external_port_suffix}"
         omni_machine_api_hostname: "${omni_effective.machine_api_hostname}${omni_effective.external_port_suffix}"
         omni_persistence_size: "${provisioning.omni.persistence_size ?? '16Gi'}"
-        omni_persistence_storage_class: single
+        omni_persistence_storage_class: "${omni_effective.storage_class}"
         # config.registries.imageFactoryBaseURL. This one value serves two
         # purposes in Omni's own client (client/pkg/imagefactory/client.go): its
         # own reconciliation calls, and the download links it hands back to an

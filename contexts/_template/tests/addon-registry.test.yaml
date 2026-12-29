@@ -84,7 +84,7 @@ cases:
               - harbor
             substitutions:
               harbor_hostname: harbor.test
-              harbor_storage_class: single
+              harbor_storage_class: ""
               harbor_registry_size: 20Gi
             timeout: 15m
             interval: 5m
@@ -472,7 +472,7 @@ cases:
               - distribution
               - distribution/pvc
             substitutions:
-              registry_storage_class: single
+              registry_storage_class: ""
               registry_storage_size: 10Gi
               registry_replicas: "1"
     exclude:
@@ -480,6 +480,7 @@ cases:
         - name: registry
           install:
             components:
+              - distribution/pvc/storage-class
               - database
               - harbor/db-tls
               - harbor
@@ -1158,6 +1159,203 @@ cases:
           resources:
             - components:
                 - harbor/log-filter
+
+  # =============================================================================
+  # registry.storage_class — the class of every volume except Harbor's database
+  # =============================================================================
+
+  - name: gives harbor volumes the replicated class on an ha cluster
+    values:
+      dev: true
+      platform: metal
+      network: *default-network
+      gateway: *default-gateway
+      topology: ha
+      cluster:
+        <<: *default-cluster
+        storage:
+          driver: longhorn
+      registry:
+        enabled: true
+        driver: harbor
+    expect:
+      flux:
+        - name: registry
+          install:
+            substitutions:
+              harbor_storage_class: replicated
+
+  - name: keeps harbor volumes on single when registry.storage_class says so
+    values:
+      dev: true
+      platform: metal
+      network: *default-network
+      gateway: *default-gateway
+      topology: ha
+      cluster:
+        <<: *default-cluster
+        storage:
+          driver: longhorn
+      registry:
+        enabled: true
+        driver: harbor
+        storage_class: single
+    expect:
+      flux:
+        - name: registry
+          install:
+            substitutions:
+              harbor_storage_class: single
+
+  - name: honors an explicit replicated class for harbor without ha
+    values:
+      dev: true
+      platform: metal
+      network: *default-network
+      gateway: *default-gateway
+      cluster:
+        <<: *default-cluster
+        storage:
+          driver: longhorn
+      registry:
+        enabled: true
+        driver: harbor
+        storage_class: replicated
+    expect:
+      flux:
+        - name: registry
+          install:
+            substitutions:
+              harbor_storage_class: replicated
+
+  - name: fails harbor on replicated without a replicated class
+    values:
+      dev: true
+      platform: metal
+      network: *default-network
+      gateway: *default-gateway
+      cluster:
+        <<: *default-cluster
+        storage:
+          driver: openebs
+      registry:
+        enabled: true
+        driver: harbor
+        storage_class: replicated
+    expectError: true
+
+  - name: gives the distribution volume the replicated class on an ha cluster
+    values:
+      dev: true
+      platform: metal
+      network: *default-network
+      gateway: *default-gateway
+      topology: ha
+      cluster:
+        <<: *default-cluster
+        storage:
+          driver: longhorn
+      registry:
+        enabled: true
+        driver: distribution
+    expect:
+      flux:
+        - name: registry
+          install:
+            components:
+              - distribution/pvc
+              - distribution/pvc/storage-class
+            substitutions:
+              registry_storage_class: replicated
+
+  - name: sets single on the distribution volume
+    values:
+      dev: true
+      platform: metal
+      network: *default-network
+      gateway: *default-gateway
+      cluster:
+        <<: *default-cluster
+        storage:
+          driver: openebs
+      registry:
+        enabled: true
+        driver: distribution
+        storage_class: single
+    expect:
+      flux:
+        - name: registry
+          install:
+            components:
+              - distribution/pvc/storage-class
+            substitutions:
+              registry_storage_class: single
+
+  - name: honors an explicit replicated class for distribution
+    values:
+      dev: true
+      platform: metal
+      network: *default-network
+      gateway: *default-gateway
+      cluster:
+        <<: *default-cluster
+        storage:
+          driver: longhorn
+      registry:
+        enabled: true
+        driver: distribution
+        storage_class: replicated
+    expect:
+      flux:
+        - name: registry
+          install:
+            components:
+              - distribution/pvc/storage-class
+            substitutions:
+              registry_storage_class: replicated
+
+  - name: leaves the distribution class unset on an ha cluster without a replicated class
+    values:
+      dev: true
+      platform: metal
+      network: *default-network
+      gateway: *default-gateway
+      topology: ha
+      cluster:
+        <<: *default-cluster
+        storage:
+          driver: openebs
+      registry:
+        enabled: true
+        driver: distribution
+    expect:
+      flux:
+        - name: registry
+          install:
+            substitutions:
+              registry_storage_class: ""
+    exclude:
+      flux:
+        - name: registry
+          install:
+            components:
+              - distribution/pvc/storage-class
+
+  - name: fails distribution on replicated without a replicated class
+    values:
+      dev: true
+      platform: metal
+      network: *default-network
+      gateway: *default-gateway
+      cluster:
+        <<: *default-cluster
+        storage:
+          driver: openebs
+      registry:
+        enabled: true
+        driver: distribution
+        storage_class: replicated
+    expectError: true
 
   # Off by default.
   - name: excludes harbor when the addon is disabled

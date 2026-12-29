@@ -110,3 +110,27 @@ spec:
             namespace: provisioning
             selector: app.kubernetes.io/name=image-factory
             tail: 200
+
+    - name: distribution-volume-class
+      try:
+        - assert:
+            resource:
+              apiVersion: v1
+              kind: PersistentVolumeClaim
+              metadata:
+                name: data-distribution-0
+                namespace: registry
+              spec:
+                storageClassName: single
+        - assert:
+            resource:
+              apiVersion: apps/v1
+              kind: StatefulSet
+              metadata:
+                name: distribution
+                namespace: registry
+              spec:
+                (volumeClaimTemplates[0].spec.storageClassName): single
+      catch:
+        - events:
+            namespace: registry
