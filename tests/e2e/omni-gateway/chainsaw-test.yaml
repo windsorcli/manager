@@ -65,3 +65,18 @@ spec:
         - podLogs:
             namespace: provisioning
             tail: 200
+
+    - name: omni-volume-class
+      try:
+        - assert:
+            resource:
+              apiVersion: v1
+              kind: PersistentVolumeClaim
+              metadata:
+                name: omni
+                namespace: provisioning
+              spec:
+                storageClassName: single
+      catch:
+        - events:
+            namespace: provisioning

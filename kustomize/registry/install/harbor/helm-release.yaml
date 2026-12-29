@@ -66,13 +66,21 @@ spec:
     # Storage backend. Defaults to the PVC fallback here; the s3/ component (selected
     # when object_store resolves to hetzner or aws) patches this to the S3 driver
     # instead — same object_store-driven branching image-factory's own registry uses.
+    # An empty storageClass makes the chart leave out storageClassName.
     persistence:
       enabled: true
       resourcePolicy: keep
       persistentVolumeClaim:
         registry:
-          storageClass: "${harbor_storage_class:-single}"
+          storageClass: "${harbor_storage_class}"
           size: "${harbor_registry_size:-20Gi}"
+        jobservice:
+          jobLog:
+            storageClass: "${harbor_storage_class}"
+        redis:
+          storageClass: "${harbor_storage_class}"
+        trivy:
+          storageClass: "${harbor_storage_class}"
       imageChartStorage:
         type: filesystem
         filesystem:

@@ -112,3 +112,72 @@ spec:
         - podLogs:
             namespace: registry
             tail: 200
+
+    - name: volume-classes
+      try:
+        - assert:
+            resource:
+              apiVersion: v1
+              kind: PersistentVolumeClaim
+              metadata:
+                name: harbor-registry
+                namespace: registry
+              spec:
+                storageClassName: single
+        - assert:
+            resource:
+              apiVersion: v1
+              kind: PersistentVolumeClaim
+              metadata:
+                name: harbor-jobservice
+                namespace: registry
+              spec:
+                storageClassName: single
+        - assert:
+            resource:
+              apiVersion: v1
+              kind: PersistentVolumeClaim
+              metadata:
+                name: data-harbor-redis-0
+                namespace: registry
+              spec:
+                storageClassName: single
+        - assert:
+            resource:
+              apiVersion: v1
+              kind: PersistentVolumeClaim
+              metadata:
+                name: data-harbor-trivy-0
+                namespace: registry
+              spec:
+                storageClassName: single
+        - assert:
+            resource:
+              apiVersion: v1
+              kind: PersistentVolumeClaim
+              metadata:
+                name: harbor-db-1
+                namespace: registry
+              spec:
+                storageClassName: single
+        - assert:
+            resource:
+              apiVersion: apps/v1
+              kind: StatefulSet
+              metadata:
+                name: harbor-redis
+                namespace: registry
+              spec:
+                (volumeClaimTemplates[0].spec.storageClassName): single
+        - assert:
+            resource:
+              apiVersion: apps/v1
+              kind: StatefulSet
+              metadata:
+                name: harbor-trivy
+                namespace: registry
+              spec:
+                (volumeClaimTemplates[0].spec.storageClassName): single
+      catch:
+        - events:
+            namespace: registry

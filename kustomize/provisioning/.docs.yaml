@@ -51,6 +51,9 @@ substitutions:
   omni_persistence_size:
     required_when: "always"
     description: "Size of the volume backing Omni's embedded etcd, secondary SQLite storage, and machine logs. Defaults to `16Gi`."
+  omni_persistence_storage_class:
+    required_when: "always"
+    description: "Storage class for the Omni volume, from `provisioning.storage_class`, else Core's `storage_classes.app_data`. Empty leaves it to the cluster default."
   omni_wireguard_node_port:
     required_when: "`omni/nodeport`"
     description: "NodePort for the WireGuard Service backing SideroLink. Chart default 30180."

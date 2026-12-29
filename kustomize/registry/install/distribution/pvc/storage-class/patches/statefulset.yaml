@@ -1,0 +1,4 @@
+# A separate component, because an empty storageClassName turns off dynamic provisioning.
+- op: add
+  path: /spec/volumeClaimTemplates/0/spec/storageClassName
+  value: ${registry_storage_class}

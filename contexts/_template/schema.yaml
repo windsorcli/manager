@@ -67,6 +67,12 @@ properties:
         type: boolean
         default: false
         description: Enable the self-hosted Omni management plane and the capabilities it depends on (identity, image factory).
+      storage_class:
+        type: string
+        enum:
+          - single
+          - replicated
+        description: StorageClass of the Omni volume. Unset uses replicated on topology ha with a replicated class, else the cluster default.
 
       # Self-hosted Talos image/schematic generation.
       image_factory:
@@ -211,6 +217,12 @@ properties:
           - distribution
         default: distribution
         description: distribution is a bare, anonymous OCI store, the cheap default. harbor is a full-featured self-hosted registry (scanning, RBAC, UI, replication).
+      storage_class:
+        type: string
+        enum:
+          - single
+          - replicated
+        description: StorageClass of the registry volumes. Harbor's database does not use it. Unset uses replicated on topology ha with a replicated class, else the cluster default.
       distribution:
         type: object
         description: Bare registry settings (driver distribution)
