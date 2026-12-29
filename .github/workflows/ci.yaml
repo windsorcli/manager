@@ -1,9 +1,9 @@
 # =============================================================================
 # CI workflow
 # =============================================================================
-# Runs on push-to-main, tagged releases, non-draft PRs against main, and manual dispatch.
+# Runs on push to main or release/**, tags, non-draft PRs against those, and manual dispatch.
 # Manual dispatch runs against any branch — useful for a stacked PR, since the
-# pull_request trigger only fires for PRs based on main.
+# pull_request trigger only fires for PRs based on main or release/**.
 #   code-checks — yamllint, shellcheck, terraform fmt, checkov (terraform and kustomize)
 #   tests       — terraform module tests, blueprint facet tests, prometheus rules
 #   integration — brings a local cluster up on the composed blueprint and tears it down
@@ -24,12 +24,14 @@ on:
   push:
     branches:
       - main
+      - 'release/**'
     tags:
       - 'v*.*.*'
   pull_request:
     types: [opened, reopened, synchronize, ready_for_review]
     branches:
       - main
+      - 'release/**'
   workflow_dispatch:
 
 permissions:
@@ -191,12 +193,14 @@ jobs:
 
       - name: Check infra changes
         id: infra_diff
+        env:
+          BASE_REF: ${{ github.base_ref }}
         run: |
           if [ "${{ github.event_name }}" != "pull_request" ]; then
             echo "skip=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          git fetch --depth=1 origin main
+          git fetch --depth=1 origin "$BASE_REF"
           # --no-renames lists a moved file's old path too.
           changed="$(git diff --no-renames --name-only FETCH_HEAD HEAD)"
           # grep exits 1 only when every changed path is on the deny list.

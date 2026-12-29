@@ -1,6 +1,9 @@
 name-template: 'v$RESOLVED_VERSION'
 tag-template: 'v$RESOLVED_VERSION'
 categories:
+  - title: 'Breaking Changes'
+    labels:
+      - 'breaking'
   - title: 'Features'
     labels:
       - 'feature'
@@ -16,11 +19,9 @@ categories:
 change-template: '- $TITLE @$AUTHOR (#$NUMBER)'
 change-title-escapes: '\<*_&'
 version-resolver:
-  major:
-    labels:
-      - 'breaking'
   minor:
     labels:
+      - 'breaking'
       - 'feature'
   patch:
     labels:
