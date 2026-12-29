@@ -354,7 +354,6 @@
     "minimumReleaseAge": "7 days"
   },
   "baseBranchPatterns": [
-    "main",
-    "release/v0.0.x"
+    "main"
   ]
 }
