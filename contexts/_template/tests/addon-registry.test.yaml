@@ -93,6 +93,8 @@ cases:
                 - gateway-install
               components:
                 - harbor/gateway
+              substitutions:
+                harbor_route_hostname: harbor.test
             - name: admin-jobs
               dependsOn:
                 - registry-install
@@ -180,6 +182,36 @@ cases:
               components:
                 - harbor/proxy-cache
                 - harbor/gc
+              substitutions:
+                proxy_cache_names: docker-hub
+
+  - name: passes the proxy cache entry names to the job in a stable order
+    values:
+      dev: true
+      platform: metal
+      network: *default-network
+      cluster: *default-cluster
+      gateway: *default-gateway
+      registry:
+        enabled: true
+        driver: harbor
+        harbor:
+          proxy_cache:
+            - name: quay
+              registry_type: quay
+              url: https://quay.io
+            - name: docker-hub
+              registry_type: docker-hub
+              url: https://registry-1.docker.io
+              username: mirror
+              password: not-a-real-token
+    expect:
+      flux:
+        - name: registry
+          resources:
+            - name: admin-jobs
+              substitutions:
+                proxy_cache_names: docker-hub quay
 
   # An explicit schedule/delete_untagged override flows through the gc resources variant's
   # own substitutions.
@@ -746,6 +778,11 @@ cases:
           install:
             substitutions:
               harbor_hostname: registry.fleet.example.com
+          resources:
+            - components:
+                - harbor/gateway
+              substitutions:
+                harbor_route_hostname: registry.fleet.example.com
 
   # A platform with its own object storage needs no addon to reach s3, and the
   # bucket name has to match the one the terraform block provisions.
@@ -919,7 +956,7 @@ cases:
             - components:
                 - harbor/gateway
               substitutions:
-                external_domain: cluster.local
+                harbor_route_hostname: harbor.cluster.local
                 gateway_name: internal
 
   - name: keeps the route on the external gateway when core builds one
@@ -946,7 +983,7 @@ cases:
             - components:
                 - harbor/gateway
               substitutions:
-                external_domain: example.com
+                harbor_route_hostname: harbor.example.com
                 gateway_name: external
 
   # telemetry.metrics.enabled adds both the metrics port/ServiceMonitor patch and the

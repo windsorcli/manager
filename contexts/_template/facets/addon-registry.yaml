@@ -241,7 +241,7 @@ flux:
         components:
           - harbor/gateway
         substitutions:
-          external_domain: "${registry_effective.route_domain}"
+          harbor_route_hostname: "${harbor_effective.hostname}"
           gateway_name: "${route_gateway.name}"
         timeout: 10m
         interval: 5m
@@ -297,6 +297,8 @@ flux:
         substitutions:
           gc_schedule: "${registry.harbor.gc.schedule ?? '0 0 2 * * *'}"
           gc_delete_untagged: "${registry.harbor.gc.delete_untagged ?? false}"
+          # Names only: a changed list recreates the proxy-cache Job.
+          proxy_cache_names: "${join(sort(map(registry.harbor.proxy_cache ?? [], #.name)), ' ')}"
         # At least the Jobs' own activeDeadlineSeconds (40m).
         timeout: 40m
         interval: 5m

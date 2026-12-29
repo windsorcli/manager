@@ -14,7 +14,7 @@ spec:
       namespace: system-gateway
       sectionName: web-https
   hostnames:
-    - harbor.${external_domain}
+    - ${harbor_route_hostname}
   rules:
     - backendRefs:
         - kind: Service
