@@ -272,6 +272,14 @@ jobs:
             --blueprint "$CORE_URL" \
             ${{ matrix.scenario.sets }}
 
+      # A custom hostname and a proxy cache entry; --set cannot express the list.
+      - name: Add registry test values
+        if: steps.infra_diff.outputs.skip != 'true' && matrix.scenario.name == 'registry'
+        run: |
+          yq -i '.registry.harbor.hostname = "hub.test" |
+            .registry.harbor.proxy_cache = [{"name": "docker-hub", "registry_type": "docker-hub",
+              "url": "https://registry-1.docker.io", "public": true}]' contexts/local/values.yaml
+
       - name: Show blueprint
         if: steps.infra_diff.outputs.skip != 'true'
         run: windsor show blueprint

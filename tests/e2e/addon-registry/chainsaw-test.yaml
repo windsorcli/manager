@@ -18,6 +18,9 @@ spec:
               metadata:
                 name: harbor
                 namespace: registry
+              spec:
+                hostnames:
+                  - hub.test
               status:
                 (length(parents) > `0`): true
                 (length(parents[?!(conditions[?type == 'Accepted' && status == 'True'] && conditions[?type == 'ResolvedRefs' && status == 'True'])]) == `0`): true
@@ -83,6 +86,32 @@ spec:
                 namespace: registry
               status:
                 (conditions[?type == 'Complete'] | [0].status): 'True'
+      catch:
+        - events:
+            namespace: registry
+        - podLogs:
+            namespace: registry
+            tail: 200
+
+    - name: proxy-cache-project-exists
+      try:
+        - assert:
+            resource:
+              apiVersion: batch/v1
+              kind: Job
+              metadata:
+                name: harbor-proxy-cache
+                namespace: registry
+              status:
+                (conditions[?type == 'Complete'] | [0].status): 'True'
+        # Anonymous reads work because CI creates the project as public.
+        - proxy:
+            apiVersion: v1
+            kind: Service
+            namespace: registry
+            name: harbor
+            port: '80'
+            path: /api/v2.0/projects/docker-hub
       catch:
         - events:
             namespace: registry

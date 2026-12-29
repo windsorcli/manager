@@ -254,7 +254,7 @@ properties:
         properties:
           hostname:
             type: string
-            description: Base hostname Harbor's UI/API advertises. Derived as harbor.<domain> when unset.
+            description: Hostname Harbor advertises and its gateway route serves. Derived as harbor.<domain> when unset. With a gateway, it MUST be <domain>, one label under <domain>, or a name in the supplied gateway certificate.
           admin_password:
             type: string
             sensitive: true

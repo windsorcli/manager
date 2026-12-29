@@ -81,7 +81,8 @@ Image factory pulls and pushes in-cluster and cannot do so anonymously once auth
 | `registry_region` | `distribution/s3` | Region embedded in the S3 v4 signature, from `object_store.region`. |
 | `registry_endpoint` | `distribution/s3` | S3 endpoint the distribution driver writes to, from `object_store.endpoint`. |
 | `registry_hostname` | `distribution/route` | Hostname the distribution route serves, from `registry.distribution.expose.hostname` or derived as `registry.<domain>`. |
-| `external_domain` | `harbor/gateway` | Domain the gateway route publishes under; the hostname is `harbor.<external_domain>`. Public domain when set, otherwise the private domain or the cluster domain. |
+| `harbor_route_hostname` | `harbor/gateway` | Hostname the Harbor route serves, from `registry.harbor.hostname` or derived as `harbor.<domain>` (public domain when set, otherwise the private domain or the cluster domain). It MUST be `<domain>`, one label under `<domain>`, or a name in the supplied `gateway.<name>.tls.cert`, or it has no TLS certificate. |
+| `proxy_cache_names` | `harbor/proxy-cache` | Sorted, space-separated names of the `registry.harbor.proxy_cache` entries. The Job fails until its mounted config holds each name, and a changed list recreates it. |
 | `gateway_name` | `harbor/gateway` or `distribution/route` | Core Gateway the route attaches to, the Gateway Core builds for public routes: `external` with `dns.public_domain` or `gateway.external.enabled`, else `internal`. |
 | `keycloak_realm` | `harbor/oidc` | Identity realm the OIDC client registers against, from `identity.keycloak.realm`, `platform` by default. |
 | `oidc_issuer` | `harbor/oidc` | External OIDC discovery issuer, the issuer Core derives from the identity and DNS settings. |
