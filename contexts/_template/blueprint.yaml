@@ -7,7 +7,7 @@ sources:
   - name: core
     # Digest-pinned so the CLI and Flux resolve the same content.
     # renovate: datasource=docker depName=windsorcli/core package=ghcr.io/windsorcli/core
-    url: oci://ghcr.io/windsorcli/core@sha256:dc8053735101131ab95b5ce493b45f4b5aade9cbbe0194bffec8abcd4401c566
+    url: oci://ghcr.io/windsorcli/core@sha256:18750e3b49b588853d38f08ce2addc5ec453104379b4daf02b8d221cbcc5a25d
     install: true
 terraform: []
 kustomize: []
