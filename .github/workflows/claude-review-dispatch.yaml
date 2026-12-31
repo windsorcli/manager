@@ -16,7 +16,7 @@ jobs:
       contains(github.event.comment.body, '/review') &&
       contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.comment.author_association)
     steps:
-      # Holds no secrets; the review checks out only this SHA, pushed before the comment.
+      # Holds no secrets; the review reads only this SHA, pushed before the comment.
       - name: Dispatch review workflow with pinned SHA
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
