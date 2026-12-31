@@ -60,12 +60,12 @@ echo "Sticky summary upserted into PR #${PR_NUMBER}."
 
 # --- Inline comments (only when the model wrote findings) -------------------
 if [ -s "$COMMENTS" ] && ! jq -e '. == []' "$COMMENTS" > /dev/null 2>&1; then
-  # Resolve prior unresolved bot threads with no human reply first, so a
-  # re-review doesn't stack duplicate inline comments on top of the old ones.
   owner="${GH_REPO%/*}"
   repo="${GH_REPO#*/}"
+  # Unresolved bot threads with no human reply. They resolve once the new
+  # comments are posted, so a re-review doesn't stack duplicates.
   # shellcheck disable=SC2016  # $owner/$repo/$num are GraphQL variables, passed via -F
-  gh api graphql -f query='
+  PRIOR="$(gh api graphql -f query='
     query($owner:String!,$repo:String!,$num:Int!){
       repository(owner:$owner,name:$repo){
         pullRequest(number:$num){
@@ -76,18 +76,20 @@ if [ -s "$COMMENTS" ] && ! jq -e '. == []' "$COMMENTS" > /dev/null 2>&1; then
           | select(.isResolved==false)
           | select(all(.comments.nodes[].author;
               .__typename == "Bot" and (.login | test("^(github-actions|claude)$"))))
-          | .id' 2>/dev/null | while read -r tid; do
-    [ -n "$tid" ] || continue
-    # shellcheck disable=SC2016  # $id is a GraphQL variable, passed via -F
-    gh api graphql -f query='
-      mutation($id:ID!){ resolveReviewThread(input:{threadId:$id}){ thread{ id } } }' \
-      -F id="$tid" > /dev/null || true
-  done
+          | .id' 2>/dev/null)" || PRIOR=""
 
-  if jq -n --arg sha "$PR_HEAD_SHA" --slurpfile c "$COMMENTS" \
+  if jq -e 'type == "array"' "$COMMENTS" > /dev/null 2>&1 &&
+    jq -n --arg sha "$PR_HEAD_SHA" --slurpfile c "$COMMENTS" \
       '{commit_id:$sha, event:"COMMENT", comments:$c[0]}' > /tmp/review.json &&
     gh api -X POST "repos/${GH_REPO}/pulls/${PR_NUMBER}/reviews" --input /tmp/review.json > /dev/null; then
     echo "Posted $(jq 'length' "$COMMENTS") inline comment(s)."
+    while IFS= read -r tid; do
+      [ -n "$tid" ] || continue
+      # shellcheck disable=SC2016  # $id is a GraphQL variable, passed via -F
+      gh api graphql -f query='
+        mutation($id:ID!){ resolveReviewThread(input:{threadId:$id}){ thread{ id } } }' \
+        -F id="$tid" > /dev/null || true
+    done <<< "$PRIOR"
   else
     {
       echo "Inline comments that GitHub did not accept:"
