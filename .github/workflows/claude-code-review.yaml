@@ -45,6 +45,7 @@ jobs:
       pull-requests: read
     outputs:
       head_sha: ${{ steps.head.outputs.current == 'true' && steps.head.outputs.sha || '' }}
+      artifact: review-output-${{ github.run_attempt }}
     steps:
       # The event payload can carry the previous head when ready_for_review fires just after a push.
       - name: Resolve live head
@@ -217,8 +218,7 @@ jobs:
         if: always() && steps.scrub.outcome == 'success'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: review-output
-          overwrite: true
+          name: review-output-${{ github.run_attempt }}
           path: |
             /tmp/summary-block.md
             /tmp/review-comments.json
@@ -235,6 +235,7 @@ jobs:
       pull-requests: read
     outputs:
       head_sha: ${{ inputs.head_sha }}
+      artifact: review-output-${{ github.run_attempt }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -388,8 +389,7 @@ jobs:
         if: always() && steps.scrub.outcome == 'success'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: review-output
-          overwrite: true
+          name: review-output-${{ github.run_attempt }}
           path: |
             /tmp/summary-block.md
             /tmp/review-comments.json
@@ -415,7 +415,7 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         continue-on-error: true
         with:
-          name: review-output
+          name: ${{ needs.review.outputs.artifact || needs.review-on-dispatch.outputs.artifact }}
           path: /tmp
       - name: Publish review
         env:
