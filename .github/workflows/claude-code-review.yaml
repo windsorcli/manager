@@ -16,19 +16,13 @@ on:
 permissions:
   contents: read
 
-# A newer review run of a PR cancels the older one. Synchronize and on-demand
-# runs have their own groups and never cancel a review.
+# Synchronize and on-demand runs have their own groups, so they never cancel a review.
 concurrency:
   group: claude-review-${{ github.event.pull_request.number || github.run_id }}-${{ github.event.action == 'synchronize' && 'sync' || 'review' }}
   cancel-in-progress: true
 
-# prepare-review.sh writes the PR to pr-review/ as data. The review step only
-# READS the workspace and WRITES two files:
-#   /tmp/summary-block.md      — sticky summary body (required)
-#   /tmp/review-comments.json  — inline findings, JSON array (optional)
-# Model jobs hold a read-only token and have no shell. The publish job runs no
-# model and does the GitHub writes via .github/scripts/publish-review.sh, so the
-# summary posts even if the review step errors or hits its turn cap.
+# Model jobs read the PR as data in pr-review/ and have no shell or write token.
+# The publish job runs no model and posts the files from /tmp.
 jobs:
   review:
     name: Full Review

@@ -1,12 +1,6 @@
 #!/usr/bin/env bash
-# Writes the PR under review to pr-review/ in the workspace, as data for the
-# model: diff.patch (diffstat and patch against the merge base) and head/ (the
-# files at the PR head). Nothing in pr-review/ is run. A symlink in the PR
-# becomes a plain file that holds the link target. The diff and the files use
-# the Git attributes of the base branch.
-#
-# Required env: HEAD_SHA (full commit SHA of the PR head), BASE_REF (base
-# branch of the PR).
+# Writes the diff and head files of a PR to pr-review/ as data, with the base branch's Git attributes.
+# Required env: HEAD_SHA (full commit SHA), BASE_REF.
 set -euo pipefail
 
 : "${HEAD_SHA:?}" "${BASE_REF:?}"

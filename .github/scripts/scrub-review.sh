@@ -1,8 +1,5 @@
 #!/usr/bin/env bash
-# Deletes the review output files when one of them has a credential pattern, or
-# when the comments file is not valid JSON. The scan covers the raw text and the
-# decoded JSON strings. publish-review.sh then posts its "did not complete" stub
-# and fails the job.
+# Deletes the review output when it has a credential pattern or invalid JSON.
 set -euo pipefail
 
 PATTERN='sk-ant-[A-Za-z0-9_-]{10,}|gh[pour]_[A-Za-z0-9]{20,}|ghs_[A-Za-z0-9._-]{20,}|github_pat_[A-Za-z0-9_]{20,}'
