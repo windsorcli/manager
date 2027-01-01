@@ -36,5 +36,8 @@
 
 ## Skip
 
+- The workflow that `claude-code-review.yaml` calls sets the job conditions,
+  permissions, concurrency, and credential scan. Do not report one as missing
+  from the caller.
 - The tables that `task docs:terraform` and `task docs:kustomize` generate in
   the README files. CI checks them for drift.
