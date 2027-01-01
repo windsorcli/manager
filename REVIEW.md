@@ -9,7 +9,7 @@
 - Flag a redeclared Core facet or schema key, any `$defs`, and a Manager
   component with the name of a Core component.
 - Flag a `dependsOn` on a driver-specific Core component. Use the canonical
-  names, such as `gateway-resources` and `pki-resources`.
+  names, such as `gateway-install` and `pki-install`.
 
 ## Volumes and storage classes
 
@@ -39,5 +39,3 @@
 - The workflow that `claude-code-review.yaml` calls sets the job conditions,
   permissions, concurrency, and credential scan. Do not report one as missing
   from the caller.
-- The tables that `task docs:terraform` and `task docs:kustomize` generate in
-  the README files. CI checks them for drift.
